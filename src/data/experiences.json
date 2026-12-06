@@ -2,6 +2,7 @@
     "experiences": [
         {
             "id": 4,
+            "slug": "hunayn",
             "company": "Hunayn Teknologi",
             "logo": "/assets/hunayn-logo.webp",
             "position": "Software Engineer",
@@ -26,6 +27,11 @@
                     "id": "syirkah-app",
                     "name": "Syirkah Web Application",
                     "screenshot": "/assets/dashboard-syirkah.webp",
+                    "screenshots": [
+                        "/assets/dashboard-syirkah.webp",
+                        "/assets/syirkah-web.webp",
+                        "/assets/web-mumtazah.webp"
+                    ],
                     "description": "Multi-tenant Sharia cooperative frontend platform built with Astro and React islands, covering the SaaS marketing website, dynamic per-tenant public websites, cooperative dashboard, accounting, financing, investment, and super admin operations.",
                     "descriptionId": "Platform frontend koperasi syariah multi-tenant yang dibangun dengan Astro dan React islands, mencakup website pemasaran SaaS, website publik dinamis per tenant, dashboard koperasi, akuntansi, pembiayaan, investasi, dan operasional super admin.",
                     "role": "Frontend Developer",
@@ -249,6 +255,7 @@
         },
         {
             "id": 3,
+            "slug": "rakitek",
             "company": "Rakitek",
             "logo": "/assets/rakitek.webp",
             "position": "Web Programmer",
@@ -341,6 +348,7 @@
         },
         {
             "id": 2,
+            "slug": "pragma",
             "company": "Pragma Informatika",
             "logo": "/assets/pragma.webp",
             "position": "Web Developer",
@@ -436,6 +444,7 @@
         },
         {
             "id": 1,
+            "slug": "ibnu-masud",
             "company": "PPS Ibnu Mas'ud",
             "logo": "/assets/ibnumasud.webp",
             "position": "Software Developer",

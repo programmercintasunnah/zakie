@@ -16,6 +16,25 @@ describe("Portfolio", () => {
     ).toBeInTheDocument();
     expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
     expect(screen.getByText(/perusahaan konsultan IT/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Detail" })
+    ).toHaveAttribute("href", "/hunayn");
+    expect(
+      screen.queryByRole("link", { name: "Photos" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Files" })
+    ).not.toBeInTheDocument();
+
+    const firstProject = screen.getAllByRole("article")[0];
+    expect(
+      within(firstProject).getByRole("link", { name: "Buka Halaman" })
+    ).toHaveAttribute("href", "/hunayn?project=syirkah-app");
+    expect(
+      within(firstProject).getByRole("region", {
+        name: /Galeri screenshot Syirkah Web Application/,
+      })
+    ).toBeInTheDocument();
   });
 
   it("switches the active company", async () => {

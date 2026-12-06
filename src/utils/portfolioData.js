@@ -8,14 +8,38 @@ import { calculateExperience, replacePlaceholders } from "./helpers";
 
 const normalizeLang = (lang) => (lang === "en" ? "en" : "id");
 
+const normalizeScreenshots = (project) => {
+  const list = [];
+  if (project.screenshot) list.push(project.screenshot);
+  if (Array.isArray(project.screenshots)) {
+    project.screenshots.forEach((src) => {
+      if (src && !list.includes(src)) list.push(src);
+    });
+  }
+  return list;
+};
+
+export const getCompanyRoute = (company) =>
+  company?.slug ? `/${company.slug}` : "/personal";
+
+export const getProjectDetailRoute = (project, company = null) => {
+  const basePath = getCompanyRoute(company);
+  return project?.id
+    ? `${basePath}?project=${encodeURIComponent(project.id)}`
+    : basePath;
+};
+
 const localizeProject = (project, lang) => {
   const features =
     lang === "en"
       ? project.featuresEn || project.features
       : project.features || project.featuresEn;
+  const screenshots = normalizeScreenshots(project);
 
   return {
     ...project,
+    screenshot: screenshots[0] || "",
+    screenshots,
     description:
       lang === "en"
         ? project.description

@@ -1,10 +1,6 @@
 import { useMemo, useState } from "react";
 import {
   FaExternalLinkAlt,
-  FaGithub,
-  FaYoutube,
-  FaImages,
-  FaFileAlt,
   FaBuilding,
   FaTools,
   FaLaptopCode,
@@ -31,8 +27,14 @@ import { useProfile } from "../context/ProfileContext";
 import { useLanguage } from "../context/LanguageContext";
 import Modal from "./Modal";
 import PortfolioDownloadButtons from "./PortfolioDownloadButtons";
+import ProjectImageCarousel from "./ProjectImageCarousel";
+import ProjectLinks from "./ProjectLinks";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
+import {
+  getCompanyRoute,
+  getProjectDetailRoute,
+} from "../utils/portfolioData";
 
 const skillIcons = {
   FaCode,
@@ -60,32 +62,6 @@ const categoryIcons = {
   "DevOps & Tools": FaCloud,
 };
 
-const ProjectImage = ({ project }) => {
-  if (!project.screenshot) {
-    return (
-      <div className="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-brand-50 to-slate-100 dark:from-brand-950 dark:to-slate-800">
-        <FaLaptopCode
-          size={44}
-          className="text-brand-300 dark:text-brand-500"
-          aria-hidden="true"
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex aspect-[16/10] items-center justify-center bg-slate-50 p-4 dark:bg-slate-800">
-      <img
-        src={project.screenshot}
-        alt={`Screenshot ${project.name}`}
-        loading="lazy"
-        decoding="async"
-        className="h-full w-full object-contain"
-      />
-    </div>
-  );
-};
-
 const ProjectHighlights = ({ project, limit = 2 }) => {
   const features = (project.features || []).slice(0, limit);
 
@@ -105,55 +81,6 @@ const ProjectHighlights = ({ project, limit = 2 }) => {
         </li>
       ))}
     </ul>
-  );
-};
-
-const ProjectLinks = ({ project }) => {
-  const links = [
-    {
-      key: "photoLink",
-      label: "Photos",
-      icon: FaImages,
-      href: project.photoLink,
-    },
-    {
-      key: "youtubeLink",
-      label: "Video",
-      icon: FaYoutube,
-      href: project.youtubeLink,
-    },
-    {
-      key: "fileLink",
-      label: "Files",
-      icon: FaFileAlt,
-      href: project.fileLink,
-    },
-    { key: "github", label: "GitHub", icon: FaGithub, href: project.github },
-    {
-      key: "demo",
-      label: "Demo",
-      icon: FaExternalLinkAlt,
-      href: project.demo,
-    },
-  ].filter((link) => Boolean(link.href));
-
-  if (links.length === 0) return null;
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      {links.map(({ key, label, icon: Icon, href }) => (
-        <a
-          key={key}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
-        >
-          <Icon aria-hidden="true" />
-          {label}
-        </a>
-      ))}
-    </div>
   );
 };
 
@@ -399,17 +326,26 @@ const Portfolio = () => {
                                     {activeCompany.position}
                                   </p>
                                 </div>
-                                {activeCompany.website && (
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {activeCompany.website && (
+                                    <a
+                                      href={activeCompany.website}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
+                                    >
+                                      <FaExternalLinkAlt aria-hidden="true" />
+                                      {t.portfolio.website}
+                                    </a>
+                                  )}
                                   <a
-                                    href={activeCompany.website}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
+                                    href={getCompanyRoute(activeCompany)}
+                                    className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                   >
                                     <FaExternalLinkAlt aria-hidden="true" />
-                                    {t.portfolio.website}
+                                    {t.portfolio.companyDetail}
                                   </a>
-                                )}
+                                </div>
                               </div>
 
                               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
@@ -431,23 +367,6 @@ const Portfolio = () => {
                               {activeCompany.description}
                             </p>
                           )}
-
-                          {activeCompany.links?.length > 0 && (
-                            <div className="mt-4 flex flex-wrap gap-2">
-                              {activeCompany.links.map((link) => (
-                                <a
-                                  key={`${link.label}-${link.url}`}
-                                  href={link.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-brand-300"
-                                >
-                                  <FaExternalLinkAlt aria-hidden="true" />
-                                  {link.label}
-                                </a>
-                              ))}
-                            </div>
-                          )}
                         </div>
 
                         <div className="cv-auto mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -456,7 +375,10 @@ const Portfolio = () => {
                               key={project.id}
                               className="card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
                             >
-                              <ProjectImage project={project} />
+                              <ProjectImageCarousel
+                                project={project}
+                                variant="card"
+                              />
                               <div className="flex flex-1 flex-col p-6">
                                 {project.role && (
                                   <span className="chip mb-3 self-start">
@@ -492,15 +414,30 @@ const Portfolio = () => {
                                   </div>
                                 )}
 
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    openProject(project, activeCompany)
-                                  }
-                                  className="mt-5 w-full rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                                >
-                                  {t.portfolio.viewDetails}
-                                </button>
+                                <div className="mt-5 grid grid-cols-2 gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      openProject(project, activeCompany)
+                                    }
+                                    className="inline-flex items-center justify-center rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                                  >
+                                    {t.portfolio.viewDetails}
+                                  </button>
+                                  <a
+                                    href={getProjectDetailRoute(
+                                      project,
+                                      activeCompany
+                                    )}
+                                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-brand-500 dark:hover:text-brand-300"
+                                  >
+                                    <span>{t.portfolio.openPage}</span>
+                                    <FaExternalLinkAlt
+                                      size={11}
+                                      aria-hidden="true"
+                                    />
+                                  </a>
+                                </div>
                               </div>
                             </article>
                           ))}
@@ -572,49 +509,75 @@ const Portfolio = () => {
                     {t.portfolio.emptyPersonal}
                   </p>
                 ) : (
-                  <div className="cv-auto grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {personalProjects.map((project) => (
-                      <article
-                        key={project.id}
-                        className="card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
+                  <>
+                    <div className="mb-6 flex justify-end">
+                      <a
+                        href="/personal"
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-brand-300 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-500 dark:hover:text-brand-300"
                       >
-                        <ProjectImage project={project} />
-                        <div className="flex flex-1 flex-col p-6">
-                          {project.role && (
-                            <span className="chip mb-3 self-start">
-                              {project.role}
-                            </span>
-                          )}
-                          <h4 className="text-lg font-bold text-slate-900 dark:text-white">
-                            {project.name}
-                          </h4>
-                          <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                            {project.description}
-                          </p>
-                          <ProjectHighlights project={project} />
-                          {project.technologies?.length > 0 && (
-                            <div className="mt-4 flex flex-wrap gap-1.5">
-                              {project.technologies.map((tech) => (
-                                <span
-                                  key={tech}
-                                  className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                                >
-                                  {tech}
-                                </span>
-                              ))}
+                        <FaExternalLinkAlt size={12} aria-hidden="true" />
+                        {t.portfolio.viewPersonalPage}
+                      </a>
+                    </div>
+                    <div className="cv-auto grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                      {personalProjects.map((project) => (
+                        <article
+                          key={project.id}
+                          className="card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
+                        >
+                          <ProjectImageCarousel
+                            project={project}
+                            variant="card"
+                          />
+                          <div className="flex flex-1 flex-col p-6">
+                            {project.role && (
+                              <span className="chip mb-3 self-start">
+                                {project.role}
+                              </span>
+                            )}
+                            <h4 className="text-lg font-bold text-slate-900 dark:text-white">
+                              {project.name}
+                            </h4>
+                            <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                              {project.description}
+                            </p>
+                            <ProjectHighlights project={project} />
+                            {project.technologies?.length > 0 && (
+                              <div className="mt-4 flex flex-wrap gap-1.5">
+                                {project.technologies.map((tech) => (
+                                  <span
+                                    key={tech}
+                                    className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                                  >
+                                    {tech}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            <div className="mt-5 grid grid-cols-2 gap-2">
+                              <button
+                                type="button"
+                                onClick={() => openProject(project)}
+                                className="inline-flex items-center justify-center rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                              >
+                                {t.portfolio.viewDetails}
+                              </button>
+                              <a
+                                href={getProjectDetailRoute(project)}
+                                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-brand-500 dark:hover:text-brand-300"
+                              >
+                                <span>{t.portfolio.openPage}</span>
+                                <FaExternalLinkAlt
+                                  size={11}
+                                  aria-hidden="true"
+                                />
+                              </a>
                             </div>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => openProject(project)}
-                            className="mt-5 w-full rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                          >
-                            {t.portfolio.viewDetails}
-                          </button>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
             )}
@@ -657,11 +620,10 @@ const Portfolio = () => {
 
             <div className="max-h-[70vh] overflow-y-auto p-5 sm:p-6">
               {selectedProject.screenshot && (
-                <div className="mb-6 rounded-xl bg-slate-100 p-4 dark:bg-slate-800">
-                  <img
-                    src={selectedProject.screenshot}
-                    alt={`Screenshot ${selectedProject.name}`}
-                    className="mx-auto max-h-[300px] w-auto max-w-full rounded-lg object-contain"
+                <div className="mb-6">
+                  <ProjectImageCarousel
+                    project={selectedProject}
+                    variant="modal"
                   />
                 </div>
               )}

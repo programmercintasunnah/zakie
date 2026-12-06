@@ -5,7 +5,19 @@
     { "source": "/portofolio", "destination": "/portofolio/index.html" },
     { "source": "/portofolio/", "destination": "/portofolio/index.html" },
     { "source": "/portfolio", "destination": "/portfolio/index.html" },
-    { "source": "/portfolio/", "destination": "/portfolio/index.html" }
+    { "source": "/portfolio/", "destination": "/portfolio/index.html" },
+    { "source": "/hunayn", "destination": "/hunayn/index.html" },
+    { "source": "/hunayn/", "destination": "/hunayn/index.html" },
+    { "source": "/rakitek", "destination": "/rakitek/index.html" },
+    { "source": "/rakitek/", "destination": "/rakitek/index.html" },
+    { "source": "/pragma", "destination": "/pragma/index.html" },
+    { "source": "/pragma/", "destination": "/pragma/index.html" },
+    { "source": "/ibnu-masud", "destination": "/ibnu-masud/index.html" },
+    { "source": "/ibnu-masud/", "destination": "/ibnu-masud/index.html" },
+    { "source": "/personal", "destination": "/personal/index.html" },
+    { "source": "/personal/", "destination": "/personal/index.html" },
+    { "source": "/pribadi", "destination": "/personal/index.html" },
+    { "source": "/pribadi/", "destination": "/personal/index.html" }
   ],
   "headers": [
     {

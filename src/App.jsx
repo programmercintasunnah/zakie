@@ -1,12 +1,22 @@
 import { useEffect, useState } from "react";
 import { LanguageProvider } from "./context/LanguageContext";
 import { ProfileProvider } from "./context/ProfileContext";
+import experiencesData from "./data/experiences.json";
 import Main from "./pages/Main";
 import PortfolioPage from "./pages/PortfolioPage";
+import CompanyPortfolioPage from "./pages/CompanyPortfolioPage";
+
+const COMPANY_SLUGS = new Set(
+  (experiencesData.experiences || [])
+    .map((item) => item.slug)
+    .filter(Boolean)
+);
 
 const normalizePath = (pathname = "/") => {
   const clean = pathname.replace(/\/+$/, "") || "/";
-  return clean === "/portfolio" ? "/portofolio" : clean;
+  if (clean === "/portfolio") return "/portofolio";
+  if (clean === "/pribadi") return "/personal";
+  return clean;
 };
 
 const getBrowserPath = () => {
@@ -26,13 +36,20 @@ const App = ({ path }) => {
   }, [path]);
 
   const currentPath = path ? normalizePath(path) : browserPath;
+  const slug = currentPath.slice(1);
   const isPortfolioPage = currentPath === "/portofolio";
+  const isCompanyPage = slug === "personal" || COMPANY_SLUGS.has(slug);
+
+  let page = <Main />;
+  if (isPortfolioPage) {
+    page = <PortfolioPage />;
+  } else if (isCompanyPage) {
+    page = <CompanyPortfolioPage slug={slug} />;
+  }
 
   return (
     <LanguageProvider>
-      <ProfileProvider>
-        {isPortfolioPage ? <PortfolioPage /> : <Main />}
-      </ProfileProvider>
+      <ProfileProvider>{page}</ProfileProvider>
     </LanguageProvider>
   );
 };

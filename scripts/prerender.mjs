@@ -23,6 +23,31 @@ const routes = [
     outFile: path.join(root, "dist", "portfolio", "index.html"),
     title: "Full Portfolio — Muhammad Zakie",
   },
+  {
+    path: "/hunayn",
+    outFile: path.join(root, "dist", "hunayn", "index.html"),
+    title: "Hunayn Teknologi — Muhammad Zakie",
+  },
+  {
+    path: "/rakitek",
+    outFile: path.join(root, "dist", "rakitek", "index.html"),
+    title: "Rakitek — Muhammad Zakie",
+  },
+  {
+    path: "/pragma",
+    outFile: path.join(root, "dist", "pragma", "index.html"),
+    title: "Pragma Informatika — Muhammad Zakie",
+  },
+  {
+    path: "/ibnu-masud",
+    outFile: path.join(root, "dist", "ibnu-masud", "index.html"),
+    title: "PPS Ibnu Mas'ud — Muhammad Zakie",
+  },
+  {
+    path: "/personal",
+    outFile: path.join(root, "dist", "personal", "index.html"),
+    title: "Proyek Pribadi — Muhammad Zakie",
+  },
 ];
 
 const replaceTitle = (template, title) => {
