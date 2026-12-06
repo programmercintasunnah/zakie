@@ -41,7 +41,7 @@ const Footer = () => {
     : "--:--:--";
 
   return (
-    <footer className="border-t border-white/5 bg-slate-900 py-6 dark:bg-slate-950">
+    <footer className="border-t border-white/5 bg-slate-900 pb-28 pt-6 dark:bg-slate-950 sm:pb-24">
       <div className="container-page flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
         <div>
           <p className="font-semibold text-white">{name || "Muhammad Zakie"}</p>

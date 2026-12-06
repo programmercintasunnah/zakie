@@ -17,19 +17,6 @@
             "label": "Portfolio",
             "labelId": "Portofolio",
             "href": "#portfolio"
-        },
-        {
-            "id": "full-portfolio",
-            "label": "Full Portfolio",
-            "labelId": "Portofolio Lengkap",
-            "href": "/portofolio"
-        },
-        {
-            "id": "cv",
-            "label": "Download CV",
-            "labelId": "Download CV",
-            "href": "https://drive.google.com/drive/folders/15O8n-smVbigJYJV2BbfdRZ2feBKaprLc?usp=share_link",
-            "target": "_blank"
         }
     ]
 }

@@ -29,6 +29,6 @@ describe("Home", () => {
     );
     expect(
       screen.getByRole("link", { name: /Lihat Portofolio/ })
-    ).toHaveAttribute("href", "#portfolio");
+    ).toHaveAttribute("href", "/portofolio");
   });
 });

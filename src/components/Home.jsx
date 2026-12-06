@@ -81,7 +81,7 @@ const Home = () => {
             <FaFilePdf aria-hidden="true" />
             {t.home.downloadCv}
           </a>
-          <a href="#portfolio" className="btn-outline">
+          <a href="/portofolio" className="btn-outline">
             <FaBriefcase aria-hidden="true" />
             {t.home.viewPortfolio}
           </a>

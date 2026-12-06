@@ -14,8 +14,17 @@ describe("Navbar", () => {
     expect(screen.getByRole("link", { name: "Beranda" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Tentang" })).toBeInTheDocument();
     expect(
-      screen.getAllByRole("link", { name: "Download CV" }).length
-    ).toBeGreaterThan(0);
+      screen.getByRole("link", { name: "Portofolio" })
+    ).toHaveAttribute("href", "#portfolio");
+    expect(
+      screen.queryByRole("link", { name: "Portofolio Lengkap" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Download CV" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "instagram" })
+    ).toHaveAttribute("href", "https://instagram.com/zakie.aboealelm");
   });
 
   it("opens and closes the mobile menu", async () => {

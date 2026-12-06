@@ -128,6 +128,11 @@ export const translations = {
       backToTopLabel: "Kembali ke atas",
       timezone: "WIB",
     },
+    floating: {
+      label: "Aksi cepat",
+      portfolio: "Portofolio",
+      downloadCv: "Download CV",
+    },
     a11y: {
       closeDialog: "Tutup dialog",
     },
@@ -260,6 +265,11 @@ export const translations = {
       backToTop: "Back to top",
       backToTopLabel: "Back to top",
       timezone: "WIB",
+    },
+    floating: {
+      label: "Quick actions",
+      portfolio: "Portfolio",
+      downloadCv: "Download CV",
     },
     a11y: {
       closeDialog: "Close dialog",

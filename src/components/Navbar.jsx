@@ -125,21 +125,7 @@ const Navbar = () => {
           aria-label={t.nav.main}
           className="hidden items-center gap-1 md:flex"
         >
-          {menuItems.map((item) =>
-            item.target === "_blank" ? (
-              <a
-                key={item.id}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ml-2 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-              >
-                {item.label}
-              </a>
-            ) : (
-              renderLink(item)
-            )
-          )}
+          {menuItems.map((item) => renderLink(item))}
         </nav>
 
         <div className="flex items-center gap-1">
@@ -184,22 +170,7 @@ const Navbar = () => {
           className="border-t border-white/10 bg-slate-900 px-4 pb-6 pt-3 dark:bg-slate-950 md:hidden"
         >
           <nav aria-label={t.nav.mobile} className="flex flex-col gap-1">
-            {menuItems.map((item) =>
-              item.target === "_blank" ? (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={closeMenu}
-                  className="mt-2 rounded-lg bg-brand-600 px-3 py-2 text-center text-base font-semibold text-white"
-                >
-                  {item.label}
-                </a>
-              ) : (
-                renderLink(item, true)
-              )
-            )}
+            {menuItems.map((item) => renderLink(item, true))}
           </nav>
 
           <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
