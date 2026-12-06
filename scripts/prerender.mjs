@@ -55,6 +55,14 @@ const replaceTitle = (template, title) => {
   return template.replace(/<title>.*?<\/title>/, `<title>${title}</title>`);
 };
 
+const stripUnusedHomePreload = (html, routePath) => {
+  if (routePath === "/") return html;
+  return html.replace(
+    /\s*<link\b(?=[^>]*rel=["']preload["'])(?=[^>]*href=["']\/assets\/zakie-circle\.webp["'])[^>]*\/?>/gi,
+    ""
+  );
+};
+
 const server = await createServer({
   root,
   appType: "custom",
@@ -74,10 +82,10 @@ try {
 
   for (const route of routes) {
     const appHtml = render(route.path);
-    const output = replaceTitle(template, route.title).replace(
-      marker,
-      `<div id="root">${appHtml}</div>`
-    );
+    const output = stripUnusedHomePreload(
+      replaceTitle(template, route.title),
+      route.path
+    ).replace(marker, `<div id="root">${appHtml}</div>`);
 
     await mkdir(path.dirname(route.outFile), { recursive: true });
     await writeFile(route.outFile, output);
