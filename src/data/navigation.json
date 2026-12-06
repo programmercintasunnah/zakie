@@ -19,6 +19,12 @@
             "href": "#portfolio"
         },
         {
+            "id": "full-portfolio",
+            "label": "Full Portfolio",
+            "labelId": "Portofolio Lengkap",
+            "href": "/portofolio"
+        },
+        {
             "id": "cv",
             "label": "Download CV",
             "labelId": "Download CV",

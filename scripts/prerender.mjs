@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -7,6 +7,28 @@ const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const indexPath = path.join(root, "dist", "index.html");
 
 process.env.NODE_ENV = "production";
+
+const routes = [
+  {
+    path: "/",
+    outFile: indexPath,
+  },
+  {
+    path: "/portofolio",
+    outFile: path.join(root, "dist", "portofolio", "index.html"),
+    title: "Portofolio Lengkap — Muhammad Zakie",
+  },
+  {
+    path: "/portfolio",
+    outFile: path.join(root, "dist", "portfolio", "index.html"),
+    title: "Full Portfolio — Muhammad Zakie",
+  },
+];
+
+const replaceTitle = (template, title) => {
+  if (!title) return template;
+  return template.replace(/<title>.*?<\/title>/, `<title>${title}</title>`);
+};
 
 const server = await createServer({
   root,
@@ -24,13 +46,22 @@ try {
   }
 
   const { render } = await server.ssrLoadModule("/src/entry-server.jsx");
-  const appHtml = render();
-  const output = template.replace(marker, `<div id="root">${appHtml}</div>`);
 
-  await writeFile(indexPath, output);
-  console.log(
-    `Prerendered index.html (${(output.length / 1024).toFixed(1)} kB)`
-  );
+  for (const route of routes) {
+    const appHtml = render(route.path);
+    const output = replaceTitle(template, route.title).replace(
+      marker,
+      `<div id="root">${appHtml}</div>`
+    );
+
+    await mkdir(path.dirname(route.outFile), { recursive: true });
+    await writeFile(route.outFile, output);
+    console.log(
+      `Prerendered ${route.path} -> ${path.relative(root, route.outFile)} (${(
+        output.length / 1024
+      ).toFixed(1)} kB)`
+    );
+  }
 } finally {
   await server.close();
 }

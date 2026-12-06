@@ -30,6 +30,7 @@ import {
 import { useProfile } from "../context/ProfileContext";
 import { useLanguage } from "../context/LanguageContext";
 import Modal from "./Modal";
+import PortfolioDownloadButtons from "./PortfolioDownloadButtons";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 
@@ -85,6 +86,28 @@ const ProjectImage = ({ project }) => {
   );
 };
 
+const ProjectHighlights = ({ project, limit = 2 }) => {
+  const features = (project.features || []).slice(0, limit);
+
+  if (features.length === 0) return null;
+
+  return (
+    <ul className="mt-3 space-y-1.5">
+      {features.map((feature) => (
+        <li
+          key={feature}
+          className="flex items-start gap-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400"
+        >
+          <span aria-hidden="true" className="mt-0.5 text-brand-500">
+            ▸
+          </span>
+          <span>{feature}</span>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
 const ProjectLinks = ({ project }) => {
   const links = [
     {
@@ -135,7 +158,8 @@ const ProjectLinks = ({ project }) => {
 };
 
 const Portfolio = () => {
-  const { experiences, personalProjects, skills } = useProfile();
+  const { experiences, personalProjects, skills, stats, totalPengalaman } =
+    useProfile();
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState("work");
   const [selectedCompanyId, setSelectedCompanyId] = useState(null);
@@ -197,6 +221,50 @@ const Portfolio = () => {
           title={t.portfolio.title}
           description={t.portfolio.description}
         />
+
+        <div className="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            {
+              label: t.portfolio.summaryExperience,
+              value: `${totalPengalaman.tahun}+`,
+            },
+            {
+              label: t.portfolio.summaryCompanies,
+              value: stats.companies,
+            },
+            {
+              label: t.portfolio.summaryProjects,
+              value: stats.projects,
+            },
+            {
+              label: t.portfolio.summarySkills,
+              value: stats.skills,
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            >
+              <p className="text-2xl font-bold text-brand-700 dark:text-brand-400">
+                {item.value}
+              </p>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                {item.label}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+          <a
+            href="/portofolio"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <FaExternalLinkAlt aria-hidden="true" />
+            {t.portfolio.viewFullPortfolio}
+          </a>
+          <PortfolioDownloadButtons />
+        </div>
 
         <div className="mt-10 flex justify-center">
           <div
@@ -358,6 +426,8 @@ const Portfolio = () => {
                                 {project.description}
                               </p>
 
+                              <ProjectHighlights project={project} />
+
                               {project.technologies?.length > 0 && (
                                 <div className="mt-4 flex flex-wrap gap-1.5">
                                   {project.technologies
@@ -477,6 +547,7 @@ const Portfolio = () => {
                         <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                           {project.description}
                         </p>
+                        <ProjectHighlights project={project} />
                         {project.technologies?.length > 0 && (
                           <div className="mt-4 flex flex-wrap gap-1.5">
                             {project.technologies.map((tech) => (
