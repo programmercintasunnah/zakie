@@ -12,9 +12,26 @@ describe("About", () => {
       screen.getByRole("tab", { name: "Bio", selected: true })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "About Me" })
+      screen.getByRole("heading", { name: "Profil Singkat" })
     ).toBeInTheDocument();
     expect(screen.getByText(/Chat via WhatsApp/)).toBeInTheDocument();
+    expect(screen.getByText("GitHub")).toBeInTheDocument();
+    expect(screen.getByText("GitLab")).toBeInTheDocument();
+    expect(screen.getByText("Domisili")).toBeInTheDocument();
+  });
+
+  it("shows education history from most recent to oldest", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<About />);
+
+    await user.click(screen.getByRole("tab", { name: "Pendidikan" }));
+
+    const headings = screen.getAllByRole("heading", { level: 4 });
+    expect(headings[0]).toHaveTextContent("UIN Suska Riau");
+    expect(headings[headings.length - 1]).toHaveTextContent(
+      "SD Negeri 015 Koto Perambahan"
+    );
+    expect(screen.getByText("Terakhir")).toBeInTheDocument();
   });
 
   it("switches to the personal data tab", async () => {

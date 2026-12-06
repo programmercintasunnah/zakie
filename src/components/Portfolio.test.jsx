@@ -79,4 +79,25 @@ describe("Portfolio", () => {
       screen.getByRole("tab", { name: "Skills", selected: true })
     ).toHaveFocus();
   });
+
+  it("places full portfolio link and PDF download buttons above summary cards", () => {
+    renderWithProviders(<Portfolio />);
+
+    const fullPortfolioLink = screen.getByRole("link", {
+      name: "Lihat Portofolio Lengkap",
+    });
+    const pdfButton = screen.getByRole("button", {
+      name: "Unduh PDF versi Indonesia",
+    });
+    const summaryLabel = screen.getByText("Tahun pengalaman");
+
+    expect(
+      fullPortfolioLink.compareDocumentPosition(summaryLabel) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      pdfButton.compareDocumentPosition(summaryLabel) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
 });

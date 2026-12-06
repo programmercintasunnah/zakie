@@ -3,12 +3,18 @@ import { FaDownload, FaFilePdf } from "react-icons/fa";
 import { useLanguage } from "../context/LanguageContext";
 import PortfolioPrint from "./PortfolioPrint";
 
+const ALIGN_CLASSES = {
+  "start-sm-end": "items-start sm:items-end sm:text-right",
+  "center-sm-end": "items-center text-center sm:items-end sm:text-right",
+};
+
 const PortfolioDownloadButtons = ({
   className = "",
   selectedProjectIds,
   selectedCount = 0,
   variant = "full",
   disabled = false,
+  align = "start-sm-end",
 }) => {
   const { t } = useLanguage();
   const [printLang, setPrintLang] = useState(null);
@@ -27,7 +33,9 @@ const PortfolioDownloadButtons = ({
 
   return (
     <div
-      className={`no-print flex flex-col items-start gap-2 sm:items-end ${className}`}
+      className={`no-print flex flex-col gap-2 ${
+        ALIGN_CLASSES[align] || ALIGN_CLASSES["start-sm-end"]
+      } ${className}`}
     >
       <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
         <FaFilePdf

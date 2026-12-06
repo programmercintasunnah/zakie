@@ -248,7 +248,18 @@ const Portfolio = () => {
           description={t.portfolio.description}
         />
 
-        <div className="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mx-auto mt-8 flex max-w-3xl flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:px-5">
+          <a
+            href="/portofolio"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:w-auto"
+          >
+            <FaExternalLinkAlt aria-hidden="true" />
+            {t.portfolio.viewFullPortfolio}
+          </a>
+          <PortfolioDownloadButtons variant="full" align="center-sm-end" />
+        </div>
+
+        <div className="mx-auto mt-4 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             {
               label: t.portfolio.summaryExperience,
@@ -279,17 +290,6 @@ const Portfolio = () => {
               </p>
             </div>
           ))}
-        </div>
-
-        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-          <a
-            href="/portofolio"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            <FaExternalLinkAlt aria-hidden="true" />
-            {t.portfolio.viewFullPortfolio}
-          </a>
-          <PortfolioDownloadButtons variant="full" />
         </div>
 
         <div className="mt-10 flex justify-center">
