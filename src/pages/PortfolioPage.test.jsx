@@ -145,21 +145,52 @@ describe("PortfolioPage", () => {
     expect(printDocument).not.toHaveTextContent("Portal Rakomsis");
     expect(printDocument).not.toHaveTextContent("Hunayn Teknologi");
     expect(printDocument).toHaveTextContent("Ringkasan");
-    expect(
-      within(printDocument).getByRole("link", {
-        name: "zakie.vercel.app/rakitek",
-        hidden: true,
-      })
-    ).toHaveAttribute("href", "https://zakie.vercel.app/rakitek");
-    expect(
-      within(printDocument).getByRole("link", {
-        name: "zakie.vercel.app/rakitek?project=rakomsis-v3",
-        hidden: true,
-      })
-    ).toHaveAttribute(
+    expect(printDocument).not.toHaveTextContent("zakie.vercel.app/rakitek");
+
+    const clickHereLinks = within(printDocument).getAllByRole("link", {
+      name: "Klik di sini",
+      hidden: true,
+    });
+    expect(clickHereLinks).toHaveLength(2);
+    expect(clickHereLinks[0]).toHaveAttribute(
+      "href",
+      "https://zakie.vercel.app/rakitek"
+    );
+    expect(clickHereLinks[1]).toHaveAttribute(
       "href",
       "https://zakie.vercel.app/rakitek?project=rakomsis-v3"
     );
+
+    const companySection = clickHereLinks[0].closest(".portfolio-doc-company");
+    const companyDesc = within(companySection).getByText(
+      /Ruang Kreasi Inovasi Teknologi \(Rakitek\)/i
+    );
+    const companyProjects = companySection.querySelector(
+      ".portfolio-doc-projects"
+    );
+    expect(
+      companyDesc.compareDocumentPosition(clickHereLinks[0]) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      clickHereLinks[0].compareDocumentPosition(companyProjects) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    const projectArticle = clickHereLinks[1].closest(".portfolio-doc-project");
+    const projectDesc = within(projectArticle).getByText(
+      /Pengembangan ulang lengkap sistem manajemen bisnis/i
+    );
+    const projectTech = within(projectArticle).getByText("Tech:");
+    expect(
+      projectDesc.compareDocumentPosition(clickHereLinks[1]) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      clickHereLinks[1].compareDocumentPosition(projectTech) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
     expect(
       within(printDocument).getByRole("link", {
         name: "https://zakie.vercel.app",
@@ -205,18 +236,17 @@ describe("PortfolioPage", () => {
         hidden: true,
       })
     ).not.toBeInTheDocument();
-    expect(
-      within(printDocument).getByRole("link", {
-        name: "zakie.vercel.app/personal",
-        hidden: true,
-      })
-    ).toHaveAttribute("href", "https://zakie.vercel.app/personal");
-    expect(
-      within(printDocument).getByRole("link", {
-        name: "zakie.vercel.app/personal?project=personal-1",
-        hidden: true,
-      })
-    ).toHaveAttribute(
+    expect(printDocument).not.toHaveTextContent("zakie.vercel.app/personal");
+    const clickHereLinks = within(printDocument).getAllByRole("link", {
+      name: "Klik di sini",
+      hidden: true,
+    });
+    expect(clickHereLinks).toHaveLength(2);
+    expect(clickHereLinks[0]).toHaveAttribute(
+      "href",
+      "https://zakie.vercel.app/personal"
+    );
+    expect(clickHereLinks[1]).toHaveAttribute(
       "href",
       "https://zakie.vercel.app/personal?project=personal-1"
     );
@@ -238,6 +268,18 @@ describe("PortfolioPage", () => {
     expect(printDocument).not.toBeNull();
     expect(printDocument).toHaveTextContent("Summary");
     expect(printDocument).not.toHaveTextContent("Ringkasan");
+    expect(
+      within(printDocument).getAllByRole("link", {
+        name: "Click here",
+        hidden: true,
+      }).length
+    ).toBeGreaterThan(0);
+    expect(
+      within(printDocument).queryByRole("link", {
+        name: "Klik di sini",
+        hidden: true,
+      })
+    ).not.toBeInTheDocument();
 
     vi.runAllTimers();
   });

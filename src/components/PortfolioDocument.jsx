@@ -39,7 +39,7 @@ const TechList = ({ technologies = [] }) => {
   );
 };
 
-const ProjectRouteLink = ({ path, interactive }) => {
+const ProjectRouteLink = ({ path, interactive, label = "Klik di sini" }) => {
   if (!path) return null;
 
   return (
@@ -49,13 +49,18 @@ const ProjectRouteLink = ({ path, interactive }) => {
         target="_blank"
         rel="noopener noreferrer"
       >
-        {`zakie.vercel.app${path}`}
+        {label}
       </a>
     </p>
   );
 };
 
-const PortfolioProject = ({ project, company = null, interactive = false }) => {
+const PortfolioProject = ({
+  project,
+  company = null,
+  interactive = false,
+  linkLabel,
+}) => {
   const projectPath = getProjectDetailRoute(project, company);
 
   return (
@@ -67,9 +72,13 @@ const PortfolioProject = ({ project, company = null, interactive = false }) => {
         )}
       </div>
       {project.description && <p>{project.description}</p>}
+      <ProjectRouteLink
+        path={projectPath}
+        interactive={interactive}
+        label={linkLabel}
+      />
       <TechList technologies={project.technologies} />
       <ProjectFeatureList project={project} />
-      <ProjectRouteLink path={projectPath} interactive={interactive} />
     </article>
   );
 };
@@ -233,11 +242,12 @@ const PortfolioDocument = ({
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
+                    {company.description && <p>{company.description}</p>}
                     <ProjectRouteLink
                       path={getCompanyRoute(company)}
                       interactive={interactive}
+                      label={p.clickHere}
                     />
-                    {company.description && <p>{company.description}</p>}
                     <div className="portfolio-doc-projects">
                       {company.projects.map((project) => (
                         <PortfolioProject
@@ -245,6 +255,7 @@ const PortfolioDocument = ({
                           project={project}
                           company={company}
                           interactive={interactive}
+                          linkLabel={p.clickHere}
                         />
                       ))}
                     </div>
@@ -278,13 +289,18 @@ const PortfolioDocument = ({
             )}
           </h2>
           <div id={sectionId("personal-body")} hidden={personalCollapsed}>
-            <ProjectRouteLink path="/personal" interactive={interactive} />
+            <ProjectRouteLink
+              path="/personal"
+              interactive={interactive}
+              label={p.clickHere}
+            />
             <div className="portfolio-doc-projects">
               {data.personalProjects.map((project) => (
                 <PortfolioProject
                   key={project.id}
                   project={project}
                   interactive={interactive}
+                  linkLabel={p.clickHere}
                 />
               ))}
             </div>
