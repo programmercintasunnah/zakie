@@ -26,15 +26,10 @@
                 {
                     "id": "syirkah-app",
                     "name": "Syirkah Web Application",
-                    "screenshot": "/assets/dashboard-syirkah.webp",
-                    "screenshots": [
-                        "/assets/dashboard-syirkah.webp",
-                        "/assets/syirkah-web.webp",
-                        "/assets/web-mumtazah.webp"
-                    ],
                     "description": "Multi-tenant Sharia cooperative frontend platform built with Astro and React islands, covering the SaaS marketing website, dynamic per-tenant public websites, cooperative dashboard, accounting, financing, investment, and super admin operations.",
                     "descriptionId": "Platform frontend koperasi syariah multi-tenant yang dibangun dengan Astro dan React islands, mencakup website pemasaran SaaS, website publik dinamis per tenant, dashboard koperasi, akuntansi, pembiayaan, investasi, dan operasional super admin.",
                     "role": "Frontend Developer",
+                    "videoLink": "https://drive.google.com/file/d/1nS6f2AdywJSrhn3c4_wZ9c8WeksHnuW5/view?usp=sharing",
                     "technologies": ["Astro", "React", "Tailwind CSS", "TanStack Query", "React Hook Form", "REST API", "Multi-tenant"],
                     "features": [
                         "Arsitektur SPA multi-tenant berbasis Astro + React islands dengan resolusi tenant/domain dan route guard",
@@ -138,10 +133,10 @@
                 {
                     "id": "ibank-syirkah",
                     "name": "iBank Syirkah Mobile App",
-                    "screenshot": "/assets/homescreen-ibank.webp",
                     "description": "Mobile banking application for Syirkah cooperatives built with React Native and Expo, supporting Android, iOS, and web with multi-tenant branding.",
                     "descriptionId": "Aplikasi mobile banking untuk koperasi Syirkah yang dibangun dengan React Native dan Expo, mendukung Android, iOS, dan web dengan branding multi-tenant.",
                     "role": "Mobile Developer",
+                    "videoLink": "https://drive.google.com/file/d/1Hn4n7PEbhUuurbUkU53h99lEZNx5K14H/view?usp=sharing",
                     "technologies": ["React Native", "Expo", "TypeScript", "Expo Router", "REST API"],
                     "features": [
                         "Login multi-tenant dengan dukungan 2FA TOTP dan penyimpanan token yang aman",
@@ -169,7 +164,6 @@
                 {
                     "id": "jakarta-halal-expo",
                     "name": "Jakarta Halal Expo Website",
-                    "screenshot": "/assets/jakarta-halal-expo.webp",
                     "description": "Modern and responsive web for Jakarta Halal Expo event with interactive floor plan.",
                     "descriptionId": "Web modern dan responsif untuk acara Jakarta Halal Expo dengan denah lantai interaktif.",
                     "role": "Frontend Developer",
@@ -188,7 +182,6 @@
                 {
                     "id": "corporate-website",
                     "name": "Hunayn Corporate Website",
-                    "screenshot": "/assets/landing-company.webp",
                     "description": "Company profile website for Hunayn Teknologi, including a product-focused page for Syirkah and supporting marketing assets.",
                     "descriptionId": "Website profil perusahaan Hunayn Teknologi, termasuk halaman produk Syirkah dan aset pemasaran pendukung.",
                     "role": "Frontend Developer",
@@ -209,10 +202,10 @@
                 {
                     "id": "siam-mian",
                     "name": "Sistem Informasi Akademik MIAN",
-                    "screenshot": "/assets/siam-mian-homepage.webp",
                     "description": "Full-stack academic information system for Ma'had Imam An-Nawawi (MIAN) built with React and Strapi 5, serving students, teachers, admins, and class leaders with schedules, quizzes, attendance, finance, certificates, and analytics.",
                     "descriptionId": "Sistem informasi akademik full-stack untuk Ma'had Imam An-Nawawi (MIAN) yang dibangun dengan React dan Strapi 5, melayani santri, guru, admin, dan ketua kelas untuk jadwal, kuis, presensi, keuangan, sertifikat, dan analitik.",
                     "role": "Full Stack Developer",
+                    "videoLink": "https://drive.google.com/file/d/1pUuEcXT_A6pX-S7ysYdEJPlLOnyKLSOV/view?usp=sharing",
                     "technologies": ["React 19", "TypeScript", "Vite", "Tailwind CSS", "TanStack Query", "React Router", "Strapi 5", "MySQL", "Redis/Valkey", "DOKU", "n8n", "OpenWA/Watzap", "Cloudflare Pages"],
                     "features": [
                         "Autentikasi multi-role (santri, guru, admin, ketua kelas), route protection, RBAC terpusat, dan reset password",
@@ -283,7 +276,6 @@
                 {
                     "id": "rakomsis-v3",
                     "name": "Rakomsis v3.0",
-                    "screenshot": "/assets/rakomsis-app.webp",
                     "description": "Complete redevelopment of a business management system for serviced offices, coworking spaces, and event spaces.",
                     "descriptionId": "Pengembangan ulang lengkap sistem manajemen bisnis untuk serviced office, coworking space, dan event space.",
                     "role": "Full Stack Developer",
@@ -306,7 +298,6 @@
                 {
                     "id": "rakomsis-portal",
                     "name": "Portal Rakomsis",
-                    "screenshot": "/assets/portal-rakomsis.webp",
                     "description": "Customer-facing portal for Rakomsis users built with Vue.js.",
                     "descriptionId": "Portal customer untuk pengguna Rakomsis yang dibangun dengan Vue.js.",
                     "role": "Frontend Developer",
@@ -329,7 +320,7 @@
                     "name": "ATM Checklist Application",
                     "description": "Mobile application for ATM maintenance checklist and monitoring.",
                     "descriptionId": "Aplikasi mobile untuk checklist pemeliharaan dan monitoring ATM.",
-                    "role": "Support Developer",
+                    "role": "Mobile Developer",
                     "technologies": ["Flutter", "Dart", "REST API"],
                     "features": [
                         "Formulir checklist digital",
@@ -380,7 +371,6 @@
                 {
                     "id": "hsse-kalimantan",
                     "name": "HSSE Kalimantan Multi-Tenant",
-                    "screenshot": "/assets/hsse-kalimantan.webp",
                     "description": "Health, Safety, Security, and Environment management system with multi-tenant architecture for PLN units.",
                     "descriptionId": "Sistem manajemen Health, Safety, Security, dan Environment dengan arsitektur multi-tenant untuk unit PLN.",
                     "role": "Full Stack Developer",
@@ -401,7 +391,6 @@
                 {
                     "id": "hsse-pin-security",
                     "name": "HSSE PIN Security Feature",
-                    "screenshot": "/assets/hsse-kalbar.webp",
                     "description": "Enhanced security feature with PIN authentication for the HSSE application.",
                     "descriptionId": "Fitur keamanan yang ditingkatkan dengan autentikasi PIN untuk aplikasi HSSE.",
                     "role": "Backend Developer",
@@ -422,7 +411,6 @@
                 {
                     "id": "waskita-karya",
                     "name": "Waskita Karya",
-                    "screenshot": "/assets/waskita-app.webp",
                     "description": "Custom feature development for Waskita Karya based on specific requirements.",
                     "descriptionId": "Pengembangan fitur khusus untuk Waskita Karya berdasarkan kebutuhan spesifik.",
                     "role": "Full Stack Developer",
@@ -464,10 +452,6 @@
                     "url": "https://drive.google.com/drive/folders/1i2_93PzA_nvZKagSAYdxwfaMu4s5L6ql?usp=sharing"
                 },
                 {
-                    "label": "Video",
-                    "url": "https://www.youtube.com/watch?v=OCB_eXbcEJc&list=PLGwA21JLpwoMtXpnQHnhv0kasbL2tXWlt&index=12"
-                },
-                {
                     "label": "Report (PDF)",
                     "url": "https://drive.google.com/file/d/1qmRCHve8qW3IZ11KZreBczAQFuaUd55z/view?usp=sharing"
                 }
@@ -476,11 +460,11 @@
                 {
                     "id": "presence-app",
                     "name": "Presence App",
-                    "screenshot": "/assets/kp-app.webp",
                     "description": "Employee attendance management system for a college internship assignment at PPS Ibnu Mas'ud, built with CodeIgniter and MySQL.",
                     "descriptionId": "Sistem manajemen kehadiran karyawan untuk tugas magang kampus di PPS Ibnu Mas'ud, dibangun dengan CodeIgniter dan MySQL.",
                     "role": "Developer",
                     "technologies": ["PHP", "CodeIgniter", "MySQL"],
+                    "videoLink": "https://www.youtube.com/watch?v=OCB_eXbcEJc&list=PLGwA21JLpwoMtXpnQHnhv0kasbL2tXWlt&index=12",
                     "features": [
                         "Pelacakan kehadiran karyawan",
                         "Fitur absensi kehadiran",
@@ -501,23 +485,21 @@
         {
             "id": "personal-1",
             "name": "E-Voting Blockchain",
-            "screenshot": "/assets/ta-app.webp",
             "description": "E-voting system using React.js and Ethereum blockchain for secure and transparent voting.",
             "role": "Full Stack Developer",
             "technologies": ["React.js", "Ethereum", "Solidity", "Web3.js"],
             "photoLink": "https://drive.google.com/drive/folders/1Ldwc4z4sRoZ02m_47MnZ1av-j8vme_Hp?usp=share_link",
-            "youtubeLink": "https://drive.google.com/file/d/1YnWmXpUCLXGvckNcPK6kS79mYmT_gnWw/view?usp=share_link",
+            "videoLink": "https://drive.google.com/file/d/1YnWmXpUCLXGvckNcPK6kS79mYmT_gnWw/view?usp=share_link",
             "fileLink": "https://drive.google.com/file/d/13sBtMJYVvlvJBxXhCkTvrWKestOpHS9V/view?usp=sharing"
         },
         {
             "id": "personal-2",
             "name": "Darsal App",
-            "screenshot": "/assets/darsal-app.webp",
             "description": "Islamic learning and education platform for Quran and Hadith studies.",
             "role": "Full Stack Developer",
             "technologies": ["Laravel 8", "MySQL", "Vue.js"],
             "photoLink": "https://www.youtube.com/watch?v=6Mz97_9o9Ww&list=PLGwA21JLpwoMtXpnQHnhv0kasbL2tXWlt&index=27",
-            "youtubeLink": "https://www.youtube.com/watch?v=Y0H0mE7x_TQ&list=PLGwA21JLpwoMtXpnQHnhv0kasbL2tXWlt&index=21",
+            "videoLink": "https://www.youtube.com/watch?v=Y0H0mE7x_TQ&list=PLGwA21JLpwoMtXpnQHnhv0kasbL2tXWlt&index=21",
             "fileLink": "https://drive.google.com/drive/folders/1K-BJsYkDLeG1ovnBlyJDp7piKHCHFyKA?usp=share_link"
         }
     ]

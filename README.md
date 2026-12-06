@@ -90,8 +90,8 @@ Open http://localhost:3000.
 ## Updating Content
 
 1. Edit the relevant file in `src/data/`.
-2. Add or replace images in `public/assets/`.
-3. Reference them with an absolute path, e.g. `/assets/project.webp`.
+2. Add or replace general images (profile, company logos, certificates) in `public/assets/`.
+3. Add project carousel screenshots inside `public/assets/<company-slug>/<project-id>/` (or `public/assets/personal/<project-id>/` for personal projects). All images placed in that folder are automatically loaded into the project carousel. You can also set `imageFolder` on a project entry to point to a custom folder under `public/assets/`.
 
 ### Bilingual fields
 

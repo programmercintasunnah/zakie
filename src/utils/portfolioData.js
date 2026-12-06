@@ -3,19 +3,89 @@ import contacts from "../data/contacts.json";
 import skillsData from "../data/skills.json";
 import experiencesData from "../data/experiences.json";
 import navigation from "../data/navigation.json";
+import projectImagesMap from "virtual:project-images";
 import { translations } from "../i18n";
 import { calculateExperience, replacePlaceholders } from "./helpers";
 
 const normalizeLang = (lang) => (lang === "en" ? "en" : "id");
 
-const normalizeScreenshots = (project) => {
-  const list = [];
-  if (project.screenshot) list.push(project.screenshot);
-  if (Array.isArray(project.screenshots)) {
-    project.screenshots.forEach((src) => {
-      if (src && !list.includes(src)) list.push(src);
-    });
+const slugifySegment = (value = "") =>
+  String(value)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+export const getProjectFolderCandidates = (project, company = null) => {
+  const companySlug = (company?.slug || "personal").toLowerCase().trim();
+  const companyNameSlug = company?.company
+    ? slugifySegment(company.company)
+    : "";
+  const projectId = (project?.id || "").toLowerCase().trim();
+  const projectNameSlug = slugifySegment(project?.name || "");
+  const customFolder = (project?.imageFolder || "")
+    .toLowerCase()
+    .trim()
+    .replace(/^\/+|\/+$/g, "");
+
+  const candidates = [];
+  const push = (value) => {
+    if (value && !candidates.includes(value)) candidates.push(value);
+  };
+
+  if (customFolder) {
+    if (customFolder.includes("/")) {
+      push(customFolder);
+    } else {
+      push(`${companySlug}/${customFolder}`);
+      if (companyNameSlug) push(`${companyNameSlug}/${customFolder}`);
+    }
   }
+
+  if (projectId) {
+    push(`${companySlug}/${projectId}`);
+    if (companyNameSlug) push(`${companyNameSlug}/${projectId}`);
+  }
+
+  if (projectNameSlug) {
+    push(`${companySlug}/${projectNameSlug}`);
+    if (companyNameSlug) push(`${companyNameSlug}/${projectNameSlug}`);
+  }
+
+  return candidates;
+};
+
+export const getFolderProjectImages = (
+  project,
+  company = null,
+  imageMap = projectImagesMap
+) => {
+  const candidates = getProjectFolderCandidates(project, company);
+  for (const key of candidates) {
+    if (Array.isArray(imageMap?.[key]) && imageMap[key].length > 0) {
+      return imageMap[key];
+    }
+  }
+  return [];
+};
+
+export const normalizeScreenshots = (
+  project,
+  company = null,
+  imageMap = projectImagesMap
+) => {
+  const list = [];
+  const addUnique = (src) => {
+    if (src && !list.includes(src)) list.push(src);
+  };
+
+  addUnique(project?.screenshot);
+  getFolderProjectImages(project, company, imageMap).forEach(addUnique);
+  [project?.screenshots, project?.images].forEach((group) => {
+    if (Array.isArray(group)) {
+      group.forEach(addUnique);
+    }
+  });
   return list;
 };
 
@@ -29,12 +99,12 @@ export const getProjectDetailRoute = (project, company = null) => {
     : basePath;
 };
 
-const localizeProject = (project, lang) => {
+const localizeProject = (project, lang, company = null) => {
   const features =
     lang === "en"
       ? project.featuresEn || project.features
       : project.features || project.featuresEn;
-  const screenshots = normalizeScreenshots(project);
+  const screenshots = normalizeScreenshots(project, company);
 
   return {
     ...project,
@@ -55,7 +125,7 @@ const localizeExperience = (experience, lang) => ({
       ? experience.description
       : experience.descriptionId || experience.description,
   projects: (experience.projects || []).map((project) =>
-    localizeProject(project, lang)
+    localizeProject(project, lang, experience)
   ),
 });
 
@@ -106,7 +176,7 @@ export const buildPortfolioData = (lang = "id") => {
   );
 
   const personalProjects = (experiencesData.personalProjects || []).map(
-    (project) => localizeProject(project, activeLang)
+    (project) => localizeProject(project, activeLang, { slug: "personal" })
   );
 
   const workProjects = experiences.flatMap((company) =>

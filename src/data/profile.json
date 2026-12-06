@@ -107,25 +107,25 @@
         {
             "id": "personal-1",
             "name": "E-Voting Blockchain",
-            "screenshot": "/assets/ta-app.webp",
+            "screenshot": "/assets/personal/personal-1/ta-app.webp",
             "description": "E-voting system using React.js and Ethereum blockchain for secure and transparent voting",
             "descriptionId": "Sistem e-voting menggunakan React.js dan blockchain Ethereum untuk pemungutan suara yang aman dan transparan",
             "technologies": ["React.js", "Ethereum", "Solidity", "Web3.js"],
             "projectType": "personal",
             "photoLink": "https://drive.google.com/drive/folders/1Ldwc4z4sRoZ02m_47MnZ1av-j8vme_Hp?usp=share_link",
-            "youtubeLink": "https://drive.google.com/file/d/1YnWmXpUCLXGvckNcPK6kS79mYmT_gnWw/view?usp=share_link",
+            "videoLink": "https://drive.google.com/file/d/1YnWmXpUCLXGvckNcPK6kS79mYmT_gnWw/view?usp=share_link",
             "fileLink": "https://drive.google.com/file/d/13sBtMJYVvlvJBxXhCkTvrWKestOpHS9V/view?usp=sharing"
         },
         {
             "id": "personal-2",
             "name": "Darsal App",
-            "screenshot": "/assets/darsal-app.webp",
+            "screenshot": "/assets/personal/personal-2/darsal-app.webp",
             "description": "Islamic learning and education platform for Quran and Hadith studies",
             "descriptionId": "Platform pembelajaran dan pendidikan Islam untuk kajian Al-Qur'an dan Hadis",
             "technologies": ["Laravel 8", "MySQL", "Vue.js"],
             "projectType": "personal",
             "photoLink": "https://www.youtube.com/watch?v=6Mz97_9o9Ww&list=PLGwA21JLpwoMtXpnQHnhv0kasbL2tXWlt&index=27",
-            "youtubeLink": "https://www.youtube.com/watch?v=Y0H0mE7x_TQ&list=PLGwA21JLpwoMtXpnQHnhv0kasbL2tXWlt&index=21",
+            "videoLink": "https://www.youtube.com/watch?v=Y0H0mE7x_TQ&list=PLGwA21JLpwoMtXpnQHnhv0kasbL2tXWlt&index=21",
             "fileLink": "https://drive.google.com/drive/folders/1K-BJsYkDLeG1ovnBlyJDp7piKHCHFyKA?usp=share_link"
         }
     ]

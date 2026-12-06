@@ -4,7 +4,8 @@ import { useLanguage } from "../context/LanguageContext";
 
 const VARIANT_BOX_CLASSES = {
   card: "aspect-[16/10] bg-slate-50 dark:bg-slate-800",
-  modal: "aspect-[16/10] max-h-[320px] rounded-xl bg-slate-100 dark:bg-slate-800",
+  modal:
+    "aspect-[16/10] max-h-[320px] rounded-xl bg-slate-100 dark:bg-slate-800",
   featured:
     "aspect-[16/10] max-h-[420px] rounded-xl bg-slate-100 dark:bg-slate-800",
 };
@@ -15,18 +16,26 @@ const VARIANT_PADDING_CLASSES = {
   featured: "p-4 sm:p-5",
 };
 
+export const getProjectImages = (project) => {
+  const list = [];
+  if (project?.screenshot) list.push(project.screenshot);
+  [project?.screenshots, project?.images].forEach((group) => {
+    if (Array.isArray(group)) {
+      group.forEach((src) => {
+        if (src && !list.includes(src)) list.push(src);
+      });
+    }
+  });
+  return list;
+};
+
 const ProjectImageCarousel = ({
   project,
   variant = "card",
   autoPlayInterval = 3500,
 }) => {
   const { t } = useLanguage();
-  const images =
-    project?.screenshots?.length > 0
-      ? project.screenshots
-      : project?.screenshot
-        ? [project.screenshot]
-        : [];
+  const images = getProjectImages(project);
 
   const [state, setState] = useState({
     projectKey: project?.id,
@@ -101,7 +110,9 @@ const ProjectImageCarousel = ({
 
   if (images.length === 1) {
     return (
-      <div className={`flex w-full items-center justify-center ${boxClass} ${padClass}`}>
+      <div
+        className={`flex w-full items-center justify-center ${boxClass} ${padClass}`}
+      >
         <img
           src={images[0]}
           alt={`Screenshot ${project.name}`}

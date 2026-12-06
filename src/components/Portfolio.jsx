@@ -29,12 +29,11 @@ import Modal from "./Modal";
 import PortfolioDownloadButtons from "./PortfolioDownloadButtons";
 import ProjectImageCarousel from "./ProjectImageCarousel";
 import ProjectLinks from "./ProjectLinks";
+import ProjectMediaTabs from "./ProjectMediaTabs";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
-import {
-  getCompanyRoute,
-  getProjectDetailRoute,
-} from "../utils/portfolioData";
+import { getProjectVideoUrl, getVideoEmbed } from "../utils/videoEmbed";
+import { getCompanyRoute, getProjectDetailRoute } from "../utils/portfolioData";
 
 const skillIcons = {
   FaCode,
@@ -619,14 +618,11 @@ const Portfolio = () => {
             </div>
 
             <div className="max-h-[70vh] overflow-y-auto p-5 sm:p-6">
-              {selectedProject.screenshot && (
-                <div className="mb-6">
-                  <ProjectImageCarousel
-                    project={selectedProject}
-                    variant="modal"
-                  />
-                </div>
-              )}
+              <ProjectMediaTabs
+                project={selectedProject}
+                variant="modal"
+                className="mb-6"
+              />
 
               <div>
                 <h4 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -680,7 +676,12 @@ const Portfolio = () => {
               )}
 
               <div className="mt-6">
-                <ProjectLinks project={selectedProject} />
+                <ProjectLinks
+                  project={selectedProject}
+                  hideVideo={Boolean(
+                    getVideoEmbed(getProjectVideoUrl(selectedProject))
+                  )}
+                />
               </div>
             </div>
           </>

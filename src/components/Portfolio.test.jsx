@@ -16,9 +16,10 @@ describe("Portfolio", () => {
     ).toBeInTheDocument();
     expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
     expect(screen.getByText(/perusahaan konsultan IT/)).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Detail" })
-    ).toHaveAttribute("href", "/hunayn");
+    expect(screen.getByRole("link", { name: "Detail" })).toHaveAttribute(
+      "href",
+      "/hunayn"
+    );
     expect(
       screen.queryByRole("link", { name: "Photos" })
     ).not.toBeInTheDocument();
@@ -83,6 +84,23 @@ describe("Portfolio", () => {
 
     await user.click(screen.getByRole("tab", { name: "Proyek Pribadi" }));
     expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
+
+    const personalProject = screen.getAllByRole("article")[0];
+    await user.click(
+      within(personalProject).getByRole("button", { name: "Lihat Detail" })
+    );
+
+    const dialog = screen.getByRole("dialog");
+    expect(
+      within(dialog).getByRole("tab", { name: "Gambar", selected: true })
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("tab", { name: "Video" }));
+    expect(
+      within(dialog).getByTitle("Video Demo E-Voting Blockchain")
+    ).toHaveAttribute(
+      "src",
+      "https://drive.google.com/file/d/1YnWmXpUCLXGvckNcPK6kS79mYmT_gnWw/preview"
+    );
   });
 
   it("supports keyboard navigation between tabs", async () => {

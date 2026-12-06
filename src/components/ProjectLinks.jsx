@@ -3,10 +3,11 @@ import {
   FaFileAlt,
   FaGithub,
   FaImages,
-  FaYoutube,
+  FaPlayCircle,
 } from "react-icons/fa";
+import { getProjectVideoUrl } from "../utils/videoEmbed";
 
-const ProjectLinks = ({ project }) => {
+const ProjectLinks = ({ project, hideVideo = false }) => {
   const links = [
     {
       key: "photoLink",
@@ -15,10 +16,10 @@ const ProjectLinks = ({ project }) => {
       href: project?.photoLink,
     },
     {
-      key: "youtubeLink",
+      key: "videoLink",
       label: "Video",
-      icon: FaYoutube,
-      href: project?.youtubeLink,
+      icon: FaPlayCircle,
+      href: getProjectVideoUrl(project),
     },
     {
       key: "fileLink",
@@ -33,7 +34,9 @@ const ProjectLinks = ({ project }) => {
       icon: FaExternalLinkAlt,
       href: project?.demo,
     },
-  ].filter((link) => Boolean(link.href));
+  ].filter(
+    (link) => Boolean(link.href) && !(hideVideo && link.key === "videoLink")
+  );
 
   if (links.length === 0) return null;
 

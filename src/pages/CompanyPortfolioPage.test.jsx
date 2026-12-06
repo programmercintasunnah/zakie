@@ -36,9 +36,7 @@ describe("CompanyPortfolioPage", () => {
     expect(detailHeading).toBeInTheDocument();
 
     const detailSection = detailHeading.closest("section");
-    expect(
-      within(detailSection).getByText("Fitur Utama")
-    ).toBeInTheDocument();
+    expect(within(detailSection).getByText("Fitur Utama")).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Tutup fokus project" })
@@ -68,6 +66,41 @@ describe("CompanyPortfolioPage", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "E-Voting Blockchain" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Video" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Gambar", selected: true })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Video" }));
+    expect(screen.getByTitle("Video Demo E-Voting Blockchain")).toHaveAttribute(
+      "src",
+      "https://drive.google.com/file/d/1YnWmXpUCLXGvckNcPK6kS79mYmT_gnWw/preview"
+    );
+  });
+
+  it("renders PPS Ibnu Mas'ud project with Gambar and Video tabs and keeps non-video company links", () => {
+    window.history.replaceState(null, "", "/ibnu-masud?project=presence-app");
+    renderWithProviders(<CompanyPortfolioPage slug="ibnu-masud" />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "PPS Ibnu Mas'ud" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "GitHub" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Photos" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Report (PDF)" })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Video" })).toBeNull();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Presence App" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Gambar", selected: true })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Video" }));
+    expect(screen.getByTitle("Video Demo Presence App")).toHaveAttribute(
+      "src",
+      "https://www.youtube-nocookie.com/embed/OCB_eXbcEJc"
+    );
   });
 });

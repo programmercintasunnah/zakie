@@ -1,9 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { projectImagesPlugin } from "./scripts/projectImagesPlugin.mjs";
 
 export default defineConfig({
   plugins: [
+    projectImagesPlugin(),
     react(),
     VitePWA({
       registerType: "autoUpdate",

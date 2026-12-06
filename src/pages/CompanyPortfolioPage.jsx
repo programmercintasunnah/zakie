@@ -12,10 +12,9 @@ import { useProfile } from "../context/ProfileContext";
 import { useLanguage } from "../context/LanguageContext";
 import ProjectImageCarousel from "../components/ProjectImageCarousel";
 import ProjectLinks from "../components/ProjectLinks";
-import {
-  getCompanyRoute,
-  getProjectDetailRoute,
-} from "../utils/portfolioData";
+import ProjectMediaTabs from "../components/ProjectMediaTabs";
+import { getCompanyRoute, getProjectDetailRoute } from "../utils/portfolioData";
+import { getProjectVideoUrl, getVideoEmbed } from "../utils/videoEmbed";
 
 const LOCATION_EVENT = "zakie:companylocation";
 
@@ -281,12 +280,11 @@ const CompanyPortfolioPage = ({ slug }) => {
               </div>
 
               <div className="p-6 sm:p-8">
-                <div className="mb-6">
-                  <ProjectImageCarousel
-                    project={selectedProject}
-                    variant="featured"
-                  />
-                </div>
+                <ProjectMediaTabs
+                  project={selectedProject}
+                  variant="featured"
+                  className="mb-6"
+                />
 
                 <div>
                   <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -337,7 +335,12 @@ const CompanyPortfolioPage = ({ slug }) => {
                 )}
 
                 <div className="mt-6">
-                  <ProjectLinks project={selectedProject} />
+                  <ProjectLinks
+                    project={selectedProject}
+                    hideVideo={Boolean(
+                      getVideoEmbed(getProjectVideoUrl(selectedProject))
+                    )}
+                  />
                 </div>
               </div>
             </section>
