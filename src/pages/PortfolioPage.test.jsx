@@ -26,7 +26,7 @@ describe("PortfolioPage", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Pilih project" })
     ).toBeInTheDocument();
-    expect(screen.getByText("18 dari 18 project dipilih")).toBeInTheDocument();
+    expect(screen.getByText("16 dari 16 project dipilih")).toBeInTheDocument();
     expect(
       screen.getByRole("navigation", { name: "Navigasi portofolio" })
     ).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe("PortfolioPage", () => {
     expect(
       screen.queryByRole("heading", { level: 2, name: "Proyek Pribadi" })
     ).not.toBeInTheDocument();
-    expect(screen.getByText("13 dari 18 project dipilih")).toBeInTheDocument();
+    expect(screen.getByText("11 dari 16 project dipilih")).toBeInTheDocument();
   });
 
   it("filters down to a single project and syncs the URL", () => {
@@ -78,7 +78,7 @@ describe("PortfolioPage", () => {
     expect(
       screen.getByText("Tidak ada project yang cocok dengan filter.")
     ).toBeInTheDocument();
-    expect(screen.getByText("0 dari 18 project dipilih")).toBeInTheDocument();
+    expect(screen.getByText("0 dari 16 project dipilih")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Unduh PDF versi Indonesia" })
     ).toBeDisabled();
@@ -91,7 +91,7 @@ describe("PortfolioPage", () => {
     expect(
       screen.queryByRole("heading", { level: 4, name: "Portal Rakomsis" })
     ).not.toBeInTheDocument();
-    expect(screen.getByText("1 dari 18 project dipilih")).toBeInTheDocument();
+    expect(screen.getByText("1 dari 16 project dipilih")).toBeInTheDocument();
     expect(window.location.search).toBe("?projects=rakomsis-v3");
     expect(
       screen.getByRole("button", { name: "Unduh PDF versi Indonesia" })
@@ -120,7 +120,7 @@ describe("PortfolioPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Kosongkan" }));
     fireEvent.click(screen.getByRole("button", { name: "Pilih semua" }));
 
-    expect(screen.getByText("18 dari 18 project dipilih")).toBeInTheDocument();
+    expect(screen.getByText("16 dari 16 project dipilih")).toBeInTheDocument();
     expect(window.location.search).toBe("");
     screen
       .getAllByRole("checkbox")

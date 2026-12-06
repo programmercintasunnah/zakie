@@ -26,12 +26,14 @@
                     "id": "syirkah-app",
                     "name": "Syirkah Web Application",
                     "screenshot": "/assets/dashboard-syirkah.webp",
-                    "description": "Multi-tenant Sharia cooperative management frontend built with Astro and React islands, covering the public tenant website, cooperative dashboard, accounting, financing, investment, and super admin operations.",
-                    "descriptionId": "Frontend sistem manajemen koperasi syariah multi-tenant yang dibangun dengan Astro dan React islands, mencakup website publik per tenant, dashboard koperasi, akuntansi, pembiayaan, investasi, dan operasional super admin.",
+                    "description": "Multi-tenant Sharia cooperative frontend platform built with Astro and React islands, covering the SaaS marketing website, dynamic per-tenant public websites, cooperative dashboard, accounting, financing, investment, and super admin operations.",
+                    "descriptionId": "Platform frontend koperasi syariah multi-tenant yang dibangun dengan Astro dan React islands, mencakup website pemasaran SaaS, website publik dinamis per tenant, dashboard koperasi, akuntansi, pembiayaan, investasi, dan operasional super admin.",
                     "role": "Frontend Developer",
-                    "technologies": ["Astro", "React", "Tailwind CSS", "TanStack Query", "React Hook Form", "REST API"],
+                    "technologies": ["Astro", "React", "Tailwind CSS", "TanStack Query", "React Hook Form", "REST API", "Multi-tenant"],
                     "features": [
                         "Arsitektur SPA multi-tenant berbasis Astro + React islands dengan resolusi tenant/domain dan route guard",
+                        "Website pemasaran SaaS Syirkah dengan halaman landing, fitur, paket harga, solusi koperasi, mitra, dan kontak WhatsApp",
+                        "Website publik dinamis per tenant berbasis domain/kode koperasi dengan branding, logo, banner, produk, FAQ, testimoni, simulasi murabahah, dark mode, dan deteksi status server/database",
                         "Dashboard operasional dan statistik keuangan (NPF/FDR/SHU, PAR per produk, tren bulanan) dengan filter tahun serta export PDF/CSV",
                         "Modul anggota: registrasi multi-step, verifikasi dokumen KTP/KK/bukti transfer, arsip, permintaan, keluar anggota, dan rekap masuk-keluar",
                         "Modul rekening: simpanan, pembiayaan, mutasi, passbook, koleksi status, dan unduh PDF",
@@ -40,12 +42,13 @@
                         "Modul investasi/proyek: landing publik, kalkulator sukuk, kontributor, verifikasi pembayaran, monitoring, finalisasi, dan pembagian hasil",
                         "Master data produk, cabang, COA, grup, pajak, kode transaksi, status pembayaran, serta konfigurasi koperasi",
                         "Super admin lintas koperasi dengan switch tenant, manajemen user/role/permission, audit trail, dan activity log",
-                        "Landing page per tenant dengan branding, logo, banner, konten dinamis, produk, FAQ, testimoni, dan simulasi murabahah",
                         "Autentikasi login/register, 2FA TOTP, RBAC granular, reset password, dan route protection",
                         "Design system, dark mode, komponen tabel/modal reusable, skeleton loading, aksesibilitas, serta test Vitest dan CI Azure Static Web Apps"
                     ],
                     "featuresEn": [
                         "Multi-tenant SPA architecture built with Astro and React islands, including tenant/domain resolution and route guards",
+                        "Syirkah SaaS marketing website featuring landing, capabilities, pricing plans, cooperative solutions, partners, and WhatsApp contact",
+                        "Dynamic per-tenant public websites resolved by cooperative domain/code with branding, logos, banners, products, FAQ, testimonials, murabahah simulation, dark mode, and server/database status detection",
                         "Operational dashboard and financial statistics (NPF/FDR/SHU, PAR by product, monthly trends) with year filters and PDF/CSV export",
                         "Member module: multi-step registration, KTP/KK/transfer-proof document verification, archive, requests, member exit, and entry-exit recap",
                         "Account module: savings, financing, mutations, passbook, collection status, and PDF download",
@@ -54,7 +57,6 @@
                         "Investment/project module: public landing, sukuk calculator, contributors, payment verification, monitoring, finalization, and profit sharing",
                         "Master data for products, branches, chart of accounts, groups, taxes, transaction codes, payment statuses, and cooperative configuration",
                         "Cross-cooperative super admin with tenant switching, user/role/permission management, audit trail, and activity log",
-                        "Per-tenant landing page with branding, logo, banner, dynamic content, products, FAQ, testimonials, and murabahah simulation",
                         "Authentication with login/register, TOTP 2FA, granular RBAC, password reset, and route protection",
                         "Design system, dark mode, reusable table/modal components, skeleton loading, accessibility, plus Vitest tests and Azure Static Web Apps CI"
                     ]
@@ -125,62 +127,6 @@
                         "multipart/form-data support in the core framework",
                         "Hardening: mutexes in multi-tenant usecases/accessors, rate limiter, validation, and unit tests",
                         "GitHub Actions CI/CD and cross-module dependency maintenance"
-                    ]
-                },
-                {
-                    "id": "syirkah-web",
-                    "name": "Syirkah Website",
-                    "screenshot": "/assets/syirkah-web.webp",
-                    "description": "Public marketing website for the Syirkah Sharia cooperative SaaS, presenting product positioning, capabilities, pricing, solutions, partners, and contact channels.",
-                    "descriptionId": "Website pemasaran publik untuk produk SaaS koperasi syariah Syirkah, yang menampilkan positioning produk, kapabilitas, harga, solusi, mitra, dan saluran kontak.",
-                    "role": "Frontend Developer",
-                    "technologies": ["Astro", "React", "Tailwind CSS"],
-                    "features": [
-                        "Landing page produk Syirkah dengan hero, CTA, dan navigasi responsif",
-                        "Halaman fitur untuk menjelaskan kapabilitas sistem koperasi syariah",
-                        "Halaman harga dengan paket layanan yang jelas dan terstruktur",
-                        "Halaman solusi yang disesuaikan dengan kebutuhan koperasi",
-                        "Halaman mitra dan kolaborasi",
-                        "Halaman kontak dan tombol WhatsApp untuk komunikasi bisnis",
-                        "Layout responsif dan komponen section yang reusable"
-                    ],
-                    "featuresEn": [
-                        "Syirkah product landing page with hero, CTA, and responsive navigation",
-                        "Feature pages explaining the cooperative system capabilities",
-                        "Pricing page with clear and structured service plans",
-                        "Solutions page tailored for cooperative business needs",
-                        "Partner and collaboration showcase",
-                        "Contact page and WhatsApp button for business communication",
-                        "Responsive layout and reusable section components"
-                    ]
-                },
-                {
-                    "id": "syirkah-web-tenant",
-                    "name": "Syirkah Website Per Tenant",
-                    "screenshot": "/assets/web-mumtazah.webp",
-                    "description": "Dynamic per-tenant websites for Sharia cooperatives, with branding, content, products, and public features driven by each cooperative's configuration and REST API.",
-                    "descriptionId": "Website dinamis per-tenant untuk koperasi syariah dengan branding, konten, produk, dan fitur publik yang digerakkan oleh konfigurasi masing-masing koperasi dan REST API.",
-                    "role": "Frontend Developer",
-                    "technologies": ["Astro", "React", "Tailwind CSS", "REST API", "Multi-tenant"],
-                    "features": [
-                        "Kustomisasi dinamis spesifik per-tenant melalui kode/domain koperasi",
-                        "Konten berbasis REST API untuk logo, banner, profil, dan informasi koperasi",
-                        "Bagian dinamis seperti produk, testimoni, FAQ, dan kontak",
-                        "Landing page investasi/proyek publik dengan kalkulator dan detail proyek",
-                        "Simulasi pembiayaan murabahah untuk calon anggota",
-                        "Autentikasi pengguna (login dan registrasi) serta alur pendaftaran anggota",
-                        "Arsitektur komponen reusable dan responsive untuk berbagai tenant",
-                        "Dark mode serta status server/database untuk pengalaman publik yang konsisten"
-                    ],
-                    "featuresEn": [
-                        "Dynamic tenant-specific customization through cooperative code/domain",
-                        "REST API-driven content for logos, banners, profiles, and cooperative information",
-                        "Dynamic sections such as products, testimonials, FAQ, and contact",
-                        "Public investment/project landing page with calculator and project details",
-                        "Murabahah financing simulation for prospective members",
-                        "User authentication (login and registration) and member registration flow",
-                        "Reusable and responsive component architecture for multiple tenants",
-                        "Dark mode and server/database status for a consistent public experience"
                     ]
                 },
                 {
