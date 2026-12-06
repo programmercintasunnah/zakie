@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PortfolioPage from "./PortfolioPage";
 import { renderWithProviders } from "../test/renderWithProviders";
@@ -145,9 +145,83 @@ describe("PortfolioPage", () => {
     expect(printDocument).not.toHaveTextContent("Portal Rakomsis");
     expect(printDocument).not.toHaveTextContent("Hunayn Teknologi");
     expect(printDocument).toHaveTextContent("Ringkasan");
+    expect(
+      within(printDocument).getByRole("link", {
+        name: "zakie.vercel.app/rakitek",
+        hidden: true,
+      })
+    ).toHaveAttribute("href", "https://zakie.vercel.app/rakitek");
+    expect(
+      within(printDocument).getByRole("link", {
+        name: "zakie.vercel.app/rakitek?project=rakomsis-v3",
+        hidden: true,
+      })
+    ).toHaveAttribute(
+      "href",
+      "https://zakie.vercel.app/rakitek?project=rakomsis-v3"
+    );
+    expect(
+      within(printDocument).getByRole("link", {
+        name: "https://zakie.vercel.app",
+        hidden: true,
+      })
+    ).toHaveAttribute("href", "https://zakie.vercel.app");
 
     vi.runAllTimers();
     expect(printSpy).toHaveBeenCalled();
+  });
+
+  it("uses route links instead of Photos/Video/Files in PDF for personal projects", () => {
+    vi.useFakeTimers();
+    vi.spyOn(window, "print").mockImplementation(() => {});
+
+    renderWithProviders(<PortfolioPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Kosongkan" }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "E-Voting Blockchain" })
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Unduh PDF versi Indonesia" })
+    );
+
+    const printDocument = document.querySelector(".print-only");
+    expect(printDocument).not.toBeNull();
+    expect(
+      within(printDocument).queryByRole("link", {
+        name: "Photos",
+        hidden: true,
+      })
+    ).not.toBeInTheDocument();
+    expect(
+      within(printDocument).queryByRole("link", {
+        name: "Video",
+        hidden: true,
+      })
+    ).not.toBeInTheDocument();
+    expect(
+      within(printDocument).queryByRole("link", {
+        name: "Files",
+        hidden: true,
+      })
+    ).not.toBeInTheDocument();
+    expect(
+      within(printDocument).getByRole("link", {
+        name: "zakie.vercel.app/personal",
+        hidden: true,
+      })
+    ).toHaveAttribute("href", "https://zakie.vercel.app/personal");
+    expect(
+      within(printDocument).getByRole("link", {
+        name: "zakie.vercel.app/personal?project=personal-1",
+        hidden: true,
+      })
+    ).toHaveAttribute(
+      "href",
+      "https://zakie.vercel.app/personal?project=personal-1"
+    );
+
+    vi.runAllTimers();
   });
 
   it("builds the PDF in the selected language", () => {

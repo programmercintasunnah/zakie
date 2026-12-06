@@ -47,7 +47,15 @@ const Footer = () => {
           <p className="font-semibold text-white">{name || "Muhammad Zakie"}</p>
           <p className="mt-1 text-sm text-slate-400">
             &copy; {now ? now.getFullYear() : ""} {name || "Muhammad Zakie"}.{" "}
-            {t.footer.rights}
+            {t.footer.rights}{" "}
+            <a
+              href="https://zakie.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-300 underline underline-offset-2 transition hover:text-brand-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+            >
+              https://zakie.vercel.app
+            </a>
           </p>
         </div>
 

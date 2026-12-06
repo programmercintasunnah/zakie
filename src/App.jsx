@@ -16,6 +16,7 @@ const normalizePath = (pathname = "/") => {
   const clean = pathname.replace(/\/+$/, "") || "/";
   if (clean === "/portfolio") return "/portofolio";
   if (clean === "/pribadi") return "/personal";
+  if (clean === "/ibnumasud") return "/ibnu-masud";
   return clean;
 };
 

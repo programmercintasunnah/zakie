@@ -389,6 +389,32 @@
   color: #93c5fd;
 }
 
+.portfolio-doc-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 1.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.dark .portfolio-doc-footer {
+  border-top-color: #1e293b;
+  color: #94a3b8;
+}
+
+.portfolio-doc-footer a {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.dark .portfolio-doc-footer a {
+  color: #93c5fd;
+}
+
 .portfolio-doc-timeline,
 .portfolio-doc-certificates {
   display: flex;
@@ -479,8 +505,14 @@
   .portfolio-doc-section h2,
   .portfolio-doc-position,
   .portfolio-doc-role,
-  .portfolio-doc-links a {
+  .portfolio-doc-links a,
+  .portfolio-doc-footer a {
     color: #1d4ed8 !important;
+  }
+
+  .portfolio-doc-footer {
+    border-top-color: #cbd5e1 !important;
+    color: #475569 !important;
   }
 
   .portfolio-doc-section {

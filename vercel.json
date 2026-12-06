@@ -14,6 +14,8 @@
     { "source": "/pragma/", "destination": "/pragma/index.html" },
     { "source": "/ibnu-masud", "destination": "/ibnu-masud/index.html" },
     { "source": "/ibnu-masud/", "destination": "/ibnu-masud/index.html" },
+    { "source": "/ibnumasud", "destination": "/ibnu-masud/index.html" },
+    { "source": "/ibnumasud/", "destination": "/ibnu-masud/index.html" },
     { "source": "/personal", "destination": "/personal/index.html" },
     { "source": "/personal/", "destination": "/personal/index.html" },
     { "source": "/pribadi", "destination": "/personal/index.html" },

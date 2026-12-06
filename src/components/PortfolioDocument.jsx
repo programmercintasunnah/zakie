@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { FaChevronDown } from "react-icons/fa";
 import { useLanguage } from "../context/LanguageContext";
+import {
+  getCompanyRoute,
+  getProjectDetailRoute,
+} from "../utils/portfolioData";
+
+const PORTFOLIO_ORIGIN = "https://zakie.vercel.app";
+
+const buildDocHref = (routePath, interactive) =>
+  interactive ? routePath : `${PORTFOLIO_ORIGIN}${routePath}`;
 
 const ProjectFeatureList = ({ project, limit = 4 }) => {
   const features = (project.features || []).slice(0, limit);
@@ -30,45 +39,40 @@ const TechList = ({ technologies = [] }) => {
   );
 };
 
-const ProjectLinks = ({ project }) => {
-  const links = [
-    { label: "GitHub", href: project.github },
-    { label: "Demo", href: project.demo },
-    { label: "Photos", href: project.photoLink },
-    { label: "Video", href: project.youtubeLink },
-    { label: "Files", href: project.fileLink },
-  ].filter((link) => Boolean(link.href));
-
-  if (links.length === 0) return null;
+const ProjectRouteLink = ({ path, interactive }) => {
+  if (!path) return null;
 
   return (
     <p className="portfolio-doc-links">
-      {links.map((link, index) => (
-        <span key={link.label}>
-          {index > 0 && <span aria-hidden="true"> · </span>}
-          <a href={link.href} target="_blank" rel="noopener noreferrer">
-            {link.label}
-          </a>
-        </span>
-      ))}
+      <a
+        href={buildDocHref(path, interactive)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {`zakie.vercel.app${path}`}
+      </a>
     </p>
   );
 };
 
-const PortfolioProject = ({ project }) => (
-  <article className="portfolio-doc-project print-block">
-    <div className="portfolio-doc-project-head">
-      <h4>{project.name}</h4>
-      {project.role && (
-        <span className="portfolio-doc-role">{project.role}</span>
-      )}
-    </div>
-    {project.description && <p>{project.description}</p>}
-    <TechList technologies={project.technologies} />
-    <ProjectFeatureList project={project} />
-    <ProjectLinks project={project} />
-  </article>
-);
+const PortfolioProject = ({ project, company = null, interactive = false }) => {
+  const projectPath = getProjectDetailRoute(project, company);
+
+  return (
+    <article className="portfolio-doc-project print-block">
+      <div className="portfolio-doc-project-head">
+        <h4>{project.name}</h4>
+        {project.role && (
+          <span className="portfolio-doc-role">{project.role}</span>
+        )}
+      </div>
+      {project.description && <p>{project.description}</p>}
+      <TechList technologies={project.technologies} />
+      <ProjectFeatureList project={project} />
+      <ProjectRouteLink path={projectPath} interactive={interactive} />
+    </article>
+  );
+};
 
 const CollapseButton = ({ expanded, controls, label, onClick }) => (
   <button
@@ -229,10 +233,19 @@ const PortfolioDocument = ({
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
+                    <ProjectRouteLink
+                      path={getCompanyRoute(company)}
+                      interactive={interactive}
+                    />
                     {company.description && <p>{company.description}</p>}
                     <div className="portfolio-doc-projects">
                       {company.projects.map((project) => (
-                        <PortfolioProject key={project.id} project={project} />
+                        <PortfolioProject
+                          key={project.id}
+                          project={project}
+                          company={company}
+                          interactive={interactive}
+                        />
                       ))}
                     </div>
                   </div>
@@ -265,9 +278,14 @@ const PortfolioDocument = ({
             )}
           </h2>
           <div id={sectionId("personal-body")} hidden={personalCollapsed}>
+            <ProjectRouteLink path="/personal" interactive={interactive} />
             <div className="portfolio-doc-projects">
               {data.personalProjects.map((project) => (
-                <PortfolioProject key={project.id} project={project} />
+                <PortfolioProject
+                  key={project.id}
+                  project={project}
+                  interactive={interactive}
+                />
               ))}
             </div>
           </div>
@@ -309,6 +327,17 @@ const PortfolioDocument = ({
           </ul>
         </section>
       )}
+
+      <footer className="portfolio-doc-footer print-block">
+        <span>{data.name}</span>
+        <a
+          href={PORTFOLIO_ORIGIN}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {PORTFOLIO_ORIGIN}
+        </a>
+      </footer>
     </article>
   );
 };
