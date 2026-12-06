@@ -1,12 +1,12 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { FaArrowLeft, FaGlobe } from "react-icons/fa";
 import { useProfile } from "../context/ProfileContext";
 import { useLanguage } from "../context/LanguageContext";
 import SectionHeading from "../components/SectionHeading";
 import PortfolioDocument from "../components/PortfolioDocument";
 import PortfolioDownloadButtons from "../components/PortfolioDownloadButtons";
+import { filterPortfolioData } from "../utils/portfolioData";
 
-const ALL = "all";
 const LOCATION_EVENT = "zakie:portfoliolocation";
 
 const subscribeLocation = (callback) => {
@@ -24,16 +24,24 @@ const getServerLocationSnapshot = () => "";
 
 const parseFilters = (search = "") => {
   const params = new URLSearchParams(search);
+
+  if (!params.has("projects")) return { projects: null };
+
+  const raw = params.get("projects") || "";
   return {
-    source: params.get("source") || ALL,
-    project: params.get("project") || ALL,
+    projects: raw
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean),
   };
 };
 
-const updateFilters = (next) => {
+const updateFilters = (selectedProjectIds) => {
   const params = new URLSearchParams();
-  if (next.source && next.source !== ALL) params.set("source", next.source);
-  if (next.project && next.project !== ALL) params.set("project", next.project);
+
+  if (selectedProjectIds !== null) {
+    params.set("projects", selectedProjectIds.join(","));
+  }
 
   const query = params.toString();
   window.history.replaceState(
@@ -42,6 +50,82 @@ const updateFilters = (next) => {
     `${window.location.pathname}${query ? `?${query}` : ""}`
   );
   window.dispatchEvent(new Event(LOCATION_EVENT));
+};
+
+const CompanyFilter = ({
+  company,
+  selectedSet,
+  onToggleCompany,
+  onToggleProject,
+  t,
+}) => {
+  const projectIds = company.projects.map((project) => project.id);
+  const selectedCount = projectIds.filter((id) => selectedSet.has(id)).length;
+  const allSelected =
+    projectIds.length > 0 && selectedCount === projectIds.length;
+  const isIndeterminate = selectedCount > 0 && !allSelected;
+  const checkboxRef = useRef(null);
+
+  useEffect(() => {
+    if (checkboxRef.current) {
+      checkboxRef.current.indeterminate = isIndeterminate;
+    }
+  }, [isIndeterminate]);
+
+  return (
+    <fieldset className="min-w-0 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+      <legend className="sr-only">{company.company}</legend>
+      <label className="flex cursor-pointer items-center gap-3">
+        <input
+          ref={checkboxRef}
+          type="checkbox"
+          checked={allSelected}
+          onChange={() => onToggleCompany(company)}
+          aria-label={t.portfolio.selectCompanyProjects.replace(
+            "{company}",
+            company.company
+          )}
+          className="h-4 w-4 shrink-0 accent-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        />
+        <img
+          src={company.logo}
+          alt=""
+          width="24"
+          height="24"
+          loading="lazy"
+          className="h-6 w-6 flex-none rounded-full bg-white object-contain"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-bold text-slate-800 dark:text-slate-100">
+            {company.company}
+          </span>
+          <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+            {company.position}
+          </span>
+        </span>
+        <span className="shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          {selectedCount}/{projectIds.length}
+        </span>
+      </label>
+
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {company.projects.map((project) => (
+          <label
+            key={project.id}
+            className="flex cursor-pointer items-start gap-2 rounded-lg px-1 py-1 text-sm text-slate-700 transition hover:text-brand-700 dark:text-slate-300 dark:hover:text-brand-300"
+          >
+            <input
+              type="checkbox"
+              checked={selectedSet.has(project.id)}
+              onChange={() => onToggleProject(project.id)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            />
+            <span className="min-w-0">{project.name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 };
 
 const PortfolioPage = () => {
@@ -57,146 +141,128 @@ const PortfolioPage = () => {
     [locationSearch]
   );
 
-  const companyIds = useMemo(
-    () => profile.experiences.map((company) => `company-${company.id}`),
-    [profile.experiences]
+  const allProjectIds = useMemo(
+    () => profile.allProjects.map((project) => project.id),
+    [profile.allProjects]
   );
 
-  const filters = useMemo(() => {
-    const sourceIsValid =
-      rawFilters.source === ALL ||
-      rawFilters.source === "personal" ||
-      companyIds.includes(rawFilters.source);
-    const source = sourceIsValid ? rawFilters.source : ALL;
+  const selectedProjectIds = useMemo(() => {
+    if (rawFilters.projects === null) return null;
 
-    let sourceProjects;
-    if (source === "personal") {
-      sourceProjects = profile.personalProjects;
-    } else if (source.startsWith("company-")) {
-      const companyId = Number(source.replace("company-", ""));
-      sourceProjects =
-        profile.experiences.find((company) => company.id === companyId)
-          ?.projects || [];
-    } else {
-      sourceProjects = profile.allProjects;
-    }
+    const validIds = new Set(allProjectIds);
+    return rawFilters.projects.filter(
+      (id, index, list) => validIds.has(id) && list.indexOf(id) === index
+    );
+  }, [allProjectIds, rawFilters.projects]);
 
-    const project =
-      rawFilters.project === ALL ||
-      sourceProjects.some((item) => item.id === rawFilters.project)
-        ? rawFilters.project
-        : ALL;
-
-    return { source, project };
-  }, [
-    companyIds,
-    profile.allProjects,
-    profile.experiences,
-    profile.personalProjects,
-    rawFilters,
-  ]);
-
-  const sourceOptions = useMemo(
-    () => [
-      { value: ALL, label: t.portfolio.sourceAll },
-      ...profile.experiences.map((company) => ({
-        value: `company-${company.id}`,
-        label: company.company,
-      })),
-      { value: "personal", label: t.portfolio.sourcePersonal },
-    ],
-    [profile.experiences, t.portfolio.sourceAll, t.portfolio.sourcePersonal]
+  const selectedSet = useMemo(
+    () =>
+      selectedProjectIds ? new Set(selectedProjectIds) : new Set(allProjectIds),
+    [allProjectIds, selectedProjectIds]
   );
 
-  const projectOptions = useMemo(() => {
-    if (filters.source === "personal") {
-      return profile.personalProjects;
-    }
-
-    if (filters.source.startsWith("company-")) {
-      const companyId = Number(filters.source.replace("company-", ""));
-      const company = profile.experiences.find((item) => item.id === companyId);
-      return company ? company.projects : [];
-    }
-
-    return profile.allProjects;
-  }, [
-    filters.source,
-    profile.allProjects,
-    profile.experiences,
-    profile.personalProjects,
-  ]);
-
-  const filteredExperiences = useMemo(() => {
-    if (filters.source === "personal") return [];
-
-    let list = profile.experiences;
-
-    if (filters.source.startsWith("company-")) {
-      const companyId = Number(filters.source.replace("company-", ""));
-      list = list.filter((company) => company.id === companyId);
-    }
-
-    if (filters.project !== ALL) {
-      list = list
-        .map((company) => ({
-          ...company,
-          projects: company.projects.filter(
-            (project) => project.id === filters.project
-          ),
-        }))
-        .filter((company) => company.projects.length > 0);
-    }
-
-    return list;
-  }, [filters.project, filters.source, profile.experiences]);
-
-  const filteredPersonal = useMemo(() => {
-    if (filters.source.startsWith("company-")) return [];
-
-    const list = profile.personalProjects;
-    if (filters.project === ALL) return list;
-
-    return list.filter((project) => project.id === filters.project);
-  }, [filters.project, filters.source, profile.personalProjects]);
-
-  const resultCount =
-    filteredExperiences.reduce(
-      (total, company) => total + company.projects.length,
-      0
-    ) + filteredPersonal.length;
+  const selectedCount = selectedProjectIds
+    ? selectedProjectIds.length
+    : allProjectIds.length;
+  const totalCount = allProjectIds.length;
 
   const filteredData = useMemo(
-    () => ({
-      ...profile,
-      experiences: filteredExperiences,
-      personalProjects: filteredPersonal,
-    }),
-    [filteredExperiences, filteredPersonal, profile]
+    () => filterPortfolioData(profile, selectedProjectIds),
+    [profile, selectedProjectIds]
   );
 
-  const handleSourceChange = (event) => {
-    updateFilters({ source: event.target.value, project: ALL });
+  const commitSelection = (nextIds) => {
+    const nextSet = new Set(nextIds);
+    const ordered = allProjectIds.filter((id) => nextSet.has(id));
+
+    updateFilters(ordered.length === allProjectIds.length ? null : ordered);
   };
 
-  const handleProjectChange = (event) => {
-    const projectId = event.target.value;
+  const toggleProject = (projectId) => {
+    const next = new Set(selectedProjectIds ?? allProjectIds);
 
-    if (projectId === ALL) {
-      updateFilters({ source: filters.source, project: ALL });
-      return;
+    if (next.has(projectId)) {
+      next.delete(projectId);
+    } else {
+      next.add(projectId);
     }
 
-    const project = profile.allProjects.find((item) => item.id === projectId);
-    const nextSource =
-      project?.source === "personal"
-        ? "personal"
-        : project?.companyId
-          ? `company-${project.companyId}`
-          : filters.source;
-
-    updateFilters({ source: nextSource, project: projectId });
+    commitSelection([...next]);
   };
+
+  const toggleProjects = (projectIds) => {
+    const next = new Set(selectedProjectIds ?? allProjectIds);
+    const allSelected = projectIds.every((id) => next.has(id));
+
+    projectIds.forEach((id) => {
+      if (allSelected) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+    });
+
+    commitSelection([...next]);
+  };
+
+  const personalProjectIds = useMemo(
+    () => profile.personalProjects.map((project) => project.id),
+    [profile.personalProjects]
+  );
+
+  const personalSelectedCount = personalProjectIds.filter((id) =>
+    selectedSet.has(id)
+  ).length;
+  const personalAllSelected =
+    personalProjectIds.length > 0 &&
+    personalSelectedCount === personalProjectIds.length;
+  const personalIndeterminate =
+    personalSelectedCount > 0 && !personalAllSelected;
+  const personalCheckboxRef = useRef(null);
+
+  useEffect(() => {
+    if (personalCheckboxRef.current) {
+      personalCheckboxRef.current.indeterminate = personalIndeterminate;
+    }
+  }, [personalIndeterminate]);
+
+  const countTemplate =
+    totalCount === 1
+      ? t.portfolio.selectedProjectCountOne
+      : t.portfolio.selectedProjectCount;
+  const selectedCountText = countTemplate
+    .replace("{selected}", String(selectedCount))
+    .replace("{total}", String(totalCount));
+
+  const navItems = useMemo(() => {
+    const p = t.portfolio;
+    return [
+      { id: "summary", label: p.profileSummary },
+      { id: "skills", label: p.keySkills },
+      ...(filteredData.experiences.length > 0
+        ? [{ id: "work", label: p.workExperience }]
+        : []),
+      ...filteredData.experiences.map((company) => ({
+        id: `company-${company.id}`,
+        label: company.company,
+      })),
+      ...(filteredData.personalProjects.length > 0
+        ? [{ id: "personal", label: p.personalSection }]
+        : []),
+      ...(profile.educationData.length > 0
+        ? [{ id: "education", label: p.education }]
+        : []),
+      ...(profile.certificates.length > 0
+        ? [{ id: "certifications", label: p.certifications }]
+        : []),
+    ].map((item) => ({ ...item, href: `portfolio-${item.id}` }));
+  }, [
+    filteredData.experiences,
+    filteredData.personalProjects.length,
+    profile.certificates.length,
+    profile.educationData.length,
+    t.portfolio,
+  ]);
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950">
@@ -209,18 +275,15 @@ const PortfolioPage = () => {
             <FaArrowLeft aria-hidden="true" />
             {t.portfolio.backToHome}
           </a>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLang(lang === "id" ? "en" : "id")}
-              aria-label={t.nav.toggleLanguage}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
-            >
-              <FaGlobe aria-hidden="true" />
-              {lang.toUpperCase()}
-            </button>
-            <PortfolioDownloadButtons />
-          </div>
+          <button
+            type="button"
+            onClick={() => setLang(lang === "id" ? "en" : "id")}
+            aria-label={t.nav.toggleLanguage}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
+          >
+            <FaGlobe aria-hidden="true" />
+            {lang.toUpperCase()}
+          </button>
         </div>
       </header>
 
@@ -232,65 +295,138 @@ const PortfolioPage = () => {
         />
 
         <div className="no-print mt-10 rounded-2xl border border-slate-200 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-          <div
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]"
-            role="group"
-            aria-label={t.portfolio.filtersLabel}
-          >
-            <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300">
-              {t.portfolio.sourceFilter}
-              <select
-                value={filters.source}
-                onChange={handleSourceChange}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-              >
-                {sourceOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300">
-              {t.portfolio.projectFilter}
-              <select
-                value={filters.project}
-                onChange={handleProjectChange}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-              >
-                <option value={ALL}>{t.portfolio.allProjects}</option>
-                {projectOptions.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div className="flex flex-col justify-end gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                {t.portfolio.projectSelectionTitle}
+              </h2>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                {t.portfolio.projectSelectionDescription}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => updateFilters({ source: ALL, project: ALL })}
+                onClick={() => updateFilters(null)}
                 className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
               >
-                {t.portfolio.clearFilters}
+                {t.portfolio.selectAllProjects}
+              </button>
+              <button
+                type="button"
+                onClick={() => updateFilters([])}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
+              >
+                {t.portfolio.clearSelection}
               </button>
             </div>
           </div>
 
-          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
-            {t.portfolio.resultCount.replace("{count}", String(resultCount))}
-          </p>
+          <div
+            role="group"
+            aria-label={t.portfolio.filtersLabel}
+            className="mt-4 grid items-start gap-3 lg:grid-cols-2"
+          >
+            {profile.experiences.map((company) => (
+              <CompanyFilter
+                key={company.id}
+                company={company}
+                selectedSet={selectedSet}
+                onToggleCompany={(item) =>
+                  toggleProjects(item.projects.map((project) => project.id))
+                }
+                onToggleProject={toggleProject}
+                t={t}
+              />
+            ))}
+
+            {personalProjectIds.length > 0 && (
+              <fieldset className="min-w-0 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                <legend className="sr-only">
+                  {t.portfolio.personalSection}
+                </legend>
+                <label className="flex cursor-pointer items-center gap-3">
+                  <input
+                    ref={personalCheckboxRef}
+                    type="checkbox"
+                    checked={personalAllSelected}
+                    onChange={() => toggleProjects(personalProjectIds)}
+                    aria-label={t.portfolio.selectPersonalProjects}
+                    className="h-4 w-4 shrink-0 accent-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  />
+                  <span className="min-w-0 flex-1 text-sm font-bold text-slate-800 dark:text-slate-100">
+                    {t.portfolio.personalSection}
+                  </span>
+                  <span className="shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    {personalSelectedCount}/{personalProjectIds.length}
+                  </span>
+                </label>
+
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {profile.personalProjects.map((project) => (
+                    <label
+                      key={project.id}
+                      className="flex cursor-pointer items-start gap-2 rounded-lg px-1 py-1 text-sm text-slate-700 transition hover:text-brand-700 dark:text-slate-300 dark:hover:text-brand-300"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedSet.has(project.id)}
+                        onChange={() => toggleProject(project.id)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                      />
+                      <span className="min-w-0">{project.name}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-col gap-3 border-t border-slate-200 pt-4 dark:border-slate-800 sm:flex-row sm:items-start sm:justify-between">
+            <p
+              aria-live="polite"
+              className="text-sm font-semibold text-slate-700 dark:text-slate-300"
+            >
+              {selectedCountText}
+            </p>
+            <PortfolioDownloadButtons
+              variant="filtered"
+              selectedProjectIds={selectedProjectIds}
+              selectedCount={selectedCount}
+              disabled={selectedCount === 0}
+            />
+          </div>
         </div>
 
         <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:p-10">
-          {resultCount === 0 ? (
+          {selectedCount === 0 ? (
             <p className="py-10 text-center text-slate-500 dark:text-slate-400">
               {t.portfolio.noResults}
             </p>
           ) : (
-            <PortfolioDocument data={filteredData} />
+            <>
+              <nav
+                aria-label={t.portfolio.portfolioNavLabel}
+                className="no-print mb-8 flex gap-2 overflow-x-auto border-b border-slate-200 pb-3 dark:border-slate-800"
+              >
+                {navItems.map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#${item.href}`}
+                    className="inline-flex shrink-0 items-center rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+              <div className="mx-auto max-w-4xl">
+                <PortfolioDocument
+                  data={filteredData}
+                  interactive
+                  idPrefix="portfolio"
+                />
+              </div>
+            </>
           )}
         </div>
       </main>

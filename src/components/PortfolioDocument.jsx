@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { FaChevronDown } from "react-icons/fa";
 import { useLanguage } from "../context/LanguageContext";
 
 const ProjectFeatureList = ({ project, limit = 4 }) => {
@@ -68,10 +70,45 @@ const PortfolioProject = ({ project }) => (
   </article>
 );
 
-const PortfolioDocument = ({ data, t: tProp }) => {
+const CollapseButton = ({ expanded, controls, label, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-expanded={expanded}
+    aria-controls={controls}
+    aria-label={label}
+    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-brand-700 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-300 dark:hover:bg-slate-800"
+  >
+    <FaChevronDown
+      aria-hidden="true"
+      className={`transition-transform ${expanded ? "rotate-180" : ""}`}
+    />
+  </button>
+);
+
+const PortfolioDocument = ({
+  data,
+  t: tProp,
+  interactive = false,
+  idPrefix = "",
+}) => {
   const { t: uiT } = useLanguage();
   const t = tProp || uiT;
   const p = t.portfolio;
+  const [collapsedCompanies, setCollapsedCompanies] = useState({});
+  const [personalCollapsed, setPersonalCollapsed] = useState(false);
+  const idBase = interactive ? idPrefix || "portfolio" : null;
+  const sectionId = (suffix) => (idBase ? `${idBase}-${suffix}` : undefined);
+  const sectionClass = interactive
+    ? "portfolio-doc-section scroll-mt-28"
+    : "portfolio-doc-section";
+
+  const toggleCompany = (companyId) => {
+    setCollapsedCompanies((current) => ({
+      ...current,
+      [companyId]: !current[companyId],
+    }));
+  };
 
   const contactItems = [
     {
@@ -103,7 +140,11 @@ const PortfolioDocument = ({ data, t: tProp }) => {
   const hasCertificates = data.certificates.length > 0;
 
   return (
-    <article className="portfolio-document">
+    <article
+      className={`portfolio-document ${
+        interactive ? "portfolio-document--screen" : ""
+      }`}
+    >
       <header className="portfolio-doc-header print-block">
         <div className="portfolio-doc-identity">
           <h1>{data.name}</h1>
@@ -124,12 +165,18 @@ const PortfolioDocument = ({ data, t: tProp }) => {
         </ul>
       </header>
 
-      <section className="portfolio-doc-section print-block">
+      <section
+        id={sectionId("summary")}
+        className={`${sectionClass} print-block`}
+      >
         <h2>{p.profileSummary}</h2>
         <p>{data.bioHome}</p>
       </section>
 
-      <section className="portfolio-doc-section print-block">
+      <section
+        id={sectionId("skills")}
+        className={`${sectionClass} print-block`}
+      >
         <h2>{p.keySkills}</h2>
         <div className="portfolio-doc-skills">
           {Object.entries(data.skillGroups).map(([category, items]) => (
@@ -142,46 +189,96 @@ const PortfolioDocument = ({ data, t: tProp }) => {
       </section>
 
       {hasExperience && (
-        <section className="portfolio-doc-section">
+        <section id={sectionId("work")} className={sectionClass}>
           <h2>{p.workExperience}</h2>
           <div className="portfolio-doc-list">
-            {data.experiences.map((company) => (
-              <section key={company.id} className="portfolio-doc-company">
-                <div className="portfolio-doc-company-head">
-                  <div>
-                    <h3>{company.company}</h3>
-                    <p className="portfolio-doc-position">{company.position}</p>
+            {data.experiences.map((company) => {
+              const collapsed = Boolean(collapsedCompanies[company.id]);
+              const bodyId = sectionId(`company-${company.id}-body`);
+
+              return (
+                <section
+                  key={company.id}
+                  id={sectionId(`company-${company.id}`)}
+                  className="portfolio-doc-company scroll-mt-28"
+                >
+                  <div className="portfolio-doc-company-head">
+                    <div>
+                      <h3>{company.company}</h3>
+                      <p className="portfolio-doc-position">
+                        {company.position}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <p className="portfolio-doc-period">{company.period}</p>
+                      {interactive && (
+                        <CollapseButton
+                          expanded={!collapsed}
+                          controls={bodyId}
+                          label={`${
+                            collapsed ? p.expandSection : p.collapseSection
+                          } ${company.company}`}
+                          onClick={() => toggleCompany(company.id)}
+                        />
+                      )}
+                    </div>
                   </div>
-                  <p className="portfolio-doc-period">{company.period}</p>
-                </div>
-                <p className="portfolio-doc-meta">
-                  {[company.type, company.location].filter(Boolean).join(" · ")}
-                </p>
-                {company.description && <p>{company.description}</p>}
-                <div className="portfolio-doc-projects">
-                  {company.projects.map((project) => (
-                    <PortfolioProject key={project.id} project={project} />
-                  ))}
-                </div>
-              </section>
-            ))}
+                  <div id={bodyId} hidden={collapsed}>
+                    <p className="portfolio-doc-meta">
+                      {[company.type, company.location]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    {company.description && <p>{company.description}</p>}
+                    <div className="portfolio-doc-projects">
+                      {company.projects.map((project) => (
+                        <PortfolioProject key={project.id} project={project} />
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              );
+            })}
           </div>
         </section>
       )}
 
       {hasPersonal && (
-        <section className="portfolio-doc-section">
-          <h2>{p.personalSection}</h2>
-          <div className="portfolio-doc-projects">
-            {data.personalProjects.map((project) => (
-              <PortfolioProject key={project.id} project={project} />
-            ))}
+        <section id={sectionId("personal")} className={sectionClass}>
+          <h2
+            className={
+              interactive
+                ? "flex items-center justify-between gap-2"
+                : undefined
+            }
+          >
+            {p.personalSection}
+            {interactive && (
+              <CollapseButton
+                expanded={!personalCollapsed}
+                controls={sectionId("personal-body")}
+                label={`${
+                  personalCollapsed ? p.expandSection : p.collapseSection
+                } ${p.personalSection}`}
+                onClick={() => setPersonalCollapsed((current) => !current)}
+              />
+            )}
+          </h2>
+          <div id={sectionId("personal-body")} hidden={personalCollapsed}>
+            <div className="portfolio-doc-projects">
+              {data.personalProjects.map((project) => (
+                <PortfolioProject key={project.id} project={project} />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {hasEducation && (
-        <section className="portfolio-doc-section print-block">
+        <section
+          id={sectionId("education")}
+          className={`${sectionClass} print-block`}
+        >
           <h2>{p.education}</h2>
           <ul className="portfolio-doc-timeline">
             {data.educationData.map((item) => (
@@ -195,7 +292,10 @@ const PortfolioDocument = ({ data, t: tProp }) => {
       )}
 
       {hasCertificates && (
-        <section className="portfolio-doc-section print-block">
+        <section
+          id={sectionId("certifications")}
+          className={`${sectionClass} print-block`}
+        >
           <h2>{p.certifications}</h2>
           <ul className="portfolio-doc-certificates">
             {data.certificates.map((certificate) => (

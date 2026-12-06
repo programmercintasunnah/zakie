@@ -48,6 +48,27 @@ const getSocialUrl = (id) => {
   return social ? social.url : "";
 };
 
+export const filterPortfolioData = (data, selectedProjectIds) => {
+  if (!selectedProjectIds) return data;
+
+  const selected = new Set(selectedProjectIds);
+
+  return {
+    ...data,
+    experiences: data.experiences
+      .map((company) => ({
+        ...company,
+        projects: (company.projects || []).filter((project) =>
+          selected.has(project.id)
+        ),
+      }))
+      .filter((company) => company.projects.length > 0),
+    personalProjects: (data.personalProjects || []).filter((project) =>
+      selected.has(project.id)
+    ),
+  };
+};
+
 export const buildPortfolioData = (lang = "id") => {
   const activeLang = normalizeLang(lang);
   const t = translations[activeLang];

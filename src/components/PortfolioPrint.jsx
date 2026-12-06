@@ -1,10 +1,16 @@
 import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { buildPortfolioData } from "../utils/portfolioData";
+import {
+  buildPortfolioData,
+  filterPortfolioData,
+} from "../utils/portfolioData";
 import PortfolioDocument from "./PortfolioDocument";
 
-const PortfolioPrint = ({ lang, onDone }) => {
-  const data = useMemo(() => buildPortfolioData(lang), [lang]);
+const PortfolioPrint = ({ lang, selectedProjectIds, onDone }) => {
+  const data = useMemo(() => {
+    const fullData = buildPortfolioData(lang);
+    return filterPortfolioData(fullData, selectedProjectIds);
+  }, [lang, selectedProjectIds]);
 
   useEffect(() => {
     const previousTitle = document.title;

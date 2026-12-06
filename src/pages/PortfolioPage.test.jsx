@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PortfolioPage from "./PortfolioPage";
 import { renderWithProviders } from "../test/renderWithProviders";
@@ -14,16 +14,22 @@ describe("PortfolioPage", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
-  it("renders the professional document with all project filters", () => {
+  it("renders the professional document with every project selected", () => {
     renderWithProviders(<PortfolioPage />);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Muhammad Zakie" })
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("Sumber")).toBeInTheDocument();
-    expect(screen.getByLabelText("Project")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Pilih project" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("18 dari 18 project dipilih")).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Navigasi portofolio" })
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 3, name: "Hunayn Teknologi" })
     ).toBeInTheDocument();
@@ -33,46 +39,51 @@ describe("PortfolioPage", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Proyek Pribadi" })
     ).toBeInTheDocument();
-  });
+    screen
+      .getAllByRole("checkbox")
+      .forEach((checkbox) => expect(checkbox).toBeChecked());
+  }, 15000);
 
-  it("filters projects by company and by personal source", () => {
+  it("toggles whole companies and personal projects", () => {
     renderWithProviders(<PortfolioPage />);
 
-    fireEvent.change(screen.getByLabelText("Sumber"), {
-      target: { value: "company-3" },
-    });
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Pilih semua project Rakitek" })
+    );
 
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Rakitek" })
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { level: 3, name: "Hunayn Teknologi" })
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { level: 2, name: "Proyek Pribadi" })
-    ).not.toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText("Sumber"), {
-      target: { value: "personal" },
-    });
-
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Proyek Pribadi" })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 4, name: "Darsal App" })
-    ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { level: 3, name: "Rakitek" })
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Hunayn Teknologi" })
+    ).toBeInTheDocument();
+    expect(window.location.search).toContain("projects=");
+    expect(window.location.search).not.toContain("company");
+
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Pilih semua proyek pribadi" })
+    );
+
+    expect(
+      screen.queryByRole("heading", { level: 2, name: "Proyek Pribadi" })
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("13 dari 18 project dipilih")).toBeInTheDocument();
   });
 
   it("filters down to a single project and syncs the URL", () => {
     renderWithProviders(<PortfolioPage />);
 
-    fireEvent.change(screen.getByLabelText("Project"), {
-      target: { value: "rakomsis-v3" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Kosongkan" }));
+
+    expect(
+      screen.getByText("Tidak ada project yang cocok dengan filter.")
+    ).toBeInTheDocument();
+    expect(screen.getByText("0 dari 18 project dipilih")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Unduh PDF versi Indonesia" })
+    ).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Rakomsis v3.0" }));
 
     expect(
       screen.getByRole("heading", { level: 4, name: "Rakomsis v3.0" })
@@ -80,27 +91,109 @@ describe("PortfolioPage", () => {
     expect(
       screen.queryByRole("heading", { level: 4, name: "Portal Rakomsis" })
     ).not.toBeInTheDocument();
-    expect(window.location.search).toContain("project=rakomsis-v3");
-    expect(window.location.search).toContain("source=company-3");
+    expect(screen.getByText("1 dari 18 project dipilih")).toBeInTheDocument();
+    expect(window.location.search).toBe("?projects=rakomsis-v3");
+    expect(
+      screen.getByRole("button", { name: "Unduh PDF versi Indonesia" })
+    ).toBeEnabled();
   });
 
-  it("opens the print-only document in the selected language", () => {
+  it("restores the selected projects from the URL", () => {
+    window.history.replaceState(null, "", "/portofolio?projects=rakomsis-v3");
+
+    renderWithProviders(<PortfolioPage />);
+
+    expect(
+      screen.getByRole("heading", { level: 4, name: "Rakomsis v3.0" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { level: 3, name: "Hunayn Teknologi" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", { name: "Rakomsis v3.0" })
+    ).toBeChecked();
+  });
+
+  it("selects every project again", () => {
+    renderWithProviders(<PortfolioPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Kosongkan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pilih semua" }));
+
+    expect(screen.getByText("18 dari 18 project dipilih")).toBeInTheDocument();
+    expect(window.location.search).toBe("");
+    screen
+      .getAllByRole("checkbox")
+      .forEach((checkbox) => expect(checkbox).toBeChecked());
+  });
+
+  it("builds the PDF from the selected projects", () => {
     vi.useFakeTimers();
     const printSpy = vi.spyOn(window, "print").mockImplementation(() => {});
 
     renderWithProviders(<PortfolioPage />);
 
-    const pdfControls = screen.getByText("Download PDF").closest("div");
+    fireEvent.click(screen.getByRole("button", { name: "Kosongkan" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Rakomsis v3.0" }));
     fireEvent.click(
-      within(pdfControls).getByRole("button", { name: "PDF Indonesia" })
+      screen.getByRole("button", { name: "Unduh PDF versi Indonesia" })
     );
 
-    expect(document.querySelector(".print-only")).not.toBeNull();
-    expect(document.querySelector(".print-only")).toHaveTextContent(
-      "Ringkasan"
-    );
+    const printDocument = document.querySelector(".print-only");
+    expect(printDocument).not.toBeNull();
+    expect(printDocument).toHaveTextContent("Rakomsis v3.0");
+    expect(printDocument).not.toHaveTextContent("Portal Rakomsis");
+    expect(printDocument).not.toHaveTextContent("Hunayn Teknologi");
+    expect(printDocument).toHaveTextContent("Ringkasan");
 
     vi.runAllTimers();
     expect(printSpy).toHaveBeenCalled();
+  });
+
+  it("builds the PDF in the selected language", () => {
+    vi.useFakeTimers();
+    vi.spyOn(window, "print").mockImplementation(() => {});
+
+    renderWithProviders(<PortfolioPage />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Unduh PDF versi Inggris" })
+    );
+
+    const printDocument = document.querySelector(".print-only");
+    expect(printDocument).not.toBeNull();
+    expect(printDocument).toHaveTextContent("Summary");
+    expect(printDocument).not.toHaveTextContent("Ringkasan");
+
+    vi.runAllTimers();
+  });
+
+  it("collapses and expands company sections on screen", () => {
+    renderWithProviders(<PortfolioPage />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tutup bagian Hunayn Teknologi" })
+    );
+
+    expect(
+      screen.queryByRole("heading", {
+        level: 4,
+        name: "Syirkah Web Application",
+      })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Buka bagian Hunayn Teknologi" })
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Buka bagian Hunayn Teknologi" })
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        level: 4,
+        name: "Syirkah Web Application",
+      })
+    ).toBeInTheDocument();
   });
 });

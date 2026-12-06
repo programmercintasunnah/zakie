@@ -97,6 +97,54 @@
   color: #e2e8f0;
 }
 
+.portfolio-document--screen {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.portfolio-document--screen .portfolio-doc-identity h1 {
+  font-size: 2rem;
+}
+
+.portfolio-document--screen .portfolio-doc-title {
+  font-size: 1rem;
+}
+
+.portfolio-document--screen .portfolio-doc-contact {
+  font-size: 0.875rem;
+}
+
+.portfolio-document--screen .portfolio-doc-section h2 {
+  font-size: 0.875rem;
+}
+
+.portfolio-document--screen .portfolio-doc-company-head h3 {
+  font-size: 1.2rem;
+}
+
+.portfolio-document--screen .portfolio-doc-project-head h4 {
+  font-size: 1.05rem;
+}
+
+.portfolio-document--screen .portfolio-doc-tech,
+.portfolio-document--screen .portfolio-doc-meta,
+.portfolio-document--screen .portfolio-doc-period {
+  font-size: 0.875rem;
+}
+
+.portfolio-document--screen .portfolio-doc-features li {
+  font-size: 0.925rem;
+}
+
+.portfolio-document--screen .portfolio-doc-links {
+  font-size: 0.85rem;
+}
+
+.portfolio-document--screen .portfolio-doc-timeline li,
+.portfolio-document--screen .portfolio-doc-certificates li {
+  font-size: 0.95rem;
+}
+
 .portfolio-doc-header {
   display: flex;
   flex-direction: column;

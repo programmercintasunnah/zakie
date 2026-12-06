@@ -184,6 +184,32 @@ const Portfolio = () => {
     },
   ];
 
+  const handleTabKeyDown = (event, index) => {
+    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+
+    if (!keys.includes(event.key)) return;
+
+    event.preventDefault();
+
+    let nextIndex = index;
+
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % tabs.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + tabs.length) % tabs.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = tabs.length - 1;
+    }
+
+    const nextTab = tabs[nextIndex];
+    setActiveTab(nextTab.key);
+    event.currentTarget.parentElement
+      ?.querySelector(`#portfolio-tab-${nextTab.key}`)
+      ?.focus();
+  };
+
   const activeCompany =
     experiences.find((item) => item.id === selectedCompanyId) ||
     experiences[0] ||
@@ -263,7 +289,7 @@ const Portfolio = () => {
             <FaExternalLinkAlt aria-hidden="true" />
             {t.portfolio.viewFullPortfolio}
           </a>
-          <PortfolioDownloadButtons />
+          <PortfolioDownloadButtons variant="full" />
         </div>
 
         <div className="mt-10 flex justify-center">
@@ -272,13 +298,17 @@ const Portfolio = () => {
             aria-label={t.portfolio.tablistLabel}
             className="flex w-full max-w-full flex-col gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-auto sm:flex-row"
           >
-            {tabs.map((tab) => (
+            {tabs.map((tab, index) => (
               <button
                 key={tab.key}
+                id={`portfolio-tab-${tab.key}`}
                 type="button"
                 role="tab"
                 aria-selected={activeTab === tab.key}
+                aria-controls={`portfolio-panel-${tab.key}`}
+                tabIndex={activeTab === tab.key ? 0 : -1}
                 onClick={() => setActiveTab(tab.key)}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
                 className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:flex-none sm:px-6 ${
                   activeTab === tab.key
                     ? "bg-brand-600 text-white shadow"
@@ -292,289 +322,304 @@ const Portfolio = () => {
           </div>
         </div>
 
-        <Reveal key={activeTab}>
-          {activeTab === "work" && (
-            <div className="mt-10">
-              {experiences.length === 0 ? (
-                <p className="py-12 text-center text-slate-500 dark:text-slate-400">
-                  {t.portfolio.emptyWork}
-                </p>
-              ) : (
-                <>
-                  <div className="mb-8 flex justify-center">
-                    <div className="flex w-full flex-col gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-auto sm:flex-row">
-                      {experiences.map((experience) => {
-                        const isSelected = activeCompany?.id === experience.id;
+        <div
+          role="tabpanel"
+          id={`portfolio-panel-${activeTab}`}
+          aria-labelledby={`portfolio-tab-${activeTab}`}
+          tabIndex={0}
+          className="focus:outline-none"
+        >
+          <Reveal key={activeTab}>
+            {activeTab === "work" && (
+              <div className="mt-10">
+                {experiences.length === 0 ? (
+                  <p className="py-12 text-center text-slate-500 dark:text-slate-400">
+                    {t.portfolio.emptyWork}
+                  </p>
+                ) : (
+                  <>
+                    <div className="mb-8 flex justify-center">
+                      <div
+                        role="group"
+                        aria-label={t.portfolio.companyFilter}
+                        className="flex w-full flex-col gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-auto sm:flex-row"
+                      >
+                        {experiences.map((experience) => {
+                          const isSelected =
+                            activeCompany?.id === experience.id;
 
-                        return (
-                          <button
-                            key={experience.id}
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() => setSelectedCompanyId(experience.id)}
-                            className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:flex-none ${
-                              isSelected
-                                ? "bg-brand-600 text-white shadow"
-                                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                            }`}
-                          >
-                            <img
-                              src={experience.logo}
-                              alt=""
-                              width="24"
-                              height="24"
-                              loading="lazy"
-                              className="h-6 w-6 flex-none rounded-full bg-white object-contain"
-                            />
-                            {experience.company}
-                          </button>
-                        );
-                      })}
+                          return (
+                            <button
+                              key={experience.id}
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() =>
+                                setSelectedCompanyId(experience.id)
+                              }
+                              className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:flex-none ${
+                                isSelected
+                                  ? "bg-brand-600 text-white shadow"
+                                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                              }`}
+                            >
+                              <img
+                                src={experience.logo}
+                                alt=""
+                                width="24"
+                                height="24"
+                                loading="lazy"
+                                className="h-6 w-6 flex-none rounded-full bg-white object-contain"
+                              />
+                              {experience.company}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
 
-                  {activeCompany && (
-                    <>
-                      <div className="card p-6 sm:p-8">
-                        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                          <img
-                            src={activeCompany.logo}
-                            alt={`Logo ${activeCompany.company}`}
-                            width="80"
-                            height="80"
-                            loading="lazy"
-                            className="h-20 w-20 flex-none rounded-2xl border border-slate-100 bg-slate-50 object-contain p-2 dark:border-slate-700 dark:bg-slate-800"
-                          />
-                          <div className="flex-1">
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                              <div>
-                                <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
-                                  {activeCompany.company}
-                                </h3>
-                                <p className="mt-1 font-medium text-brand-700 dark:text-brand-400">
-                                  {activeCompany.position}
-                                </p>
+                    {activeCompany && (
+                      <>
+                        <div className="card p-6 sm:p-8">
+                          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                            <img
+                              src={activeCompany.logo}
+                              alt={`Logo ${activeCompany.company}`}
+                              width="80"
+                              height="80"
+                              loading="lazy"
+                              className="h-20 w-20 flex-none rounded-2xl border border-slate-100 bg-slate-50 object-contain p-2 dark:border-slate-700 dark:bg-slate-800"
+                            />
+                            <div className="flex-1">
+                              <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
+                                    {activeCompany.company}
+                                  </h3>
+                                  <p className="mt-1 font-medium text-brand-700 dark:text-brand-400">
+                                    {activeCompany.position}
+                                  </p>
+                                </div>
+                                {activeCompany.website && (
+                                  <a
+                                    href={activeCompany.website}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
+                                  >
+                                    <FaExternalLinkAlt aria-hidden="true" />
+                                    {t.portfolio.website}
+                                  </a>
+                                )}
                               </div>
-                              {activeCompany.website && (
+
+                              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <FaMapMarkerAlt aria-hidden="true" />
+                                  {activeCompany.location}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5">
+                                  <FaClock aria-hidden="true" />
+                                  {activeCompany.period}
+                                </span>
+                                <span>{activeCompany.type}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {activeCompany.description && (
+                            <p className="mt-5 border-t border-slate-100 pt-5 text-sm leading-relaxed text-slate-600 dark:border-slate-800 dark:text-slate-400 sm:text-base">
+                              {activeCompany.description}
+                            </p>
+                          )}
+
+                          {activeCompany.links?.length > 0 && (
+                            <div className="mt-4 flex flex-wrap gap-2">
+                              {activeCompany.links.map((link) => (
                                 <a
-                                  href={activeCompany.website}
+                                  key={`${link.label}-${link.url}`}
+                                  href={link.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
+                                  className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-brand-300"
                                 >
                                   <FaExternalLinkAlt aria-hidden="true" />
-                                  {t.portfolio.website}
+                                  {link.label}
                                 </a>
-                              )}
+                              ))}
                             </div>
-
-                            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
-                              <span className="inline-flex items-center gap-1.5">
-                                <FaMapMarkerAlt aria-hidden="true" />
-                                {activeCompany.location}
-                              </span>
-                              <span className="inline-flex items-center gap-1.5">
-                                <FaClock aria-hidden="true" />
-                                {activeCompany.period}
-                              </span>
-                              <span>{activeCompany.type}</span>
-                            </div>
-                          </div>
+                          )}
                         </div>
 
-                        {activeCompany.description && (
-                          <p className="mt-5 border-t border-slate-100 pt-5 text-sm leading-relaxed text-slate-600 dark:border-slate-800 dark:text-slate-400 sm:text-base">
-                            {activeCompany.description}
+                        <div className="cv-auto mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                          {activeCompany.projects?.map((project) => (
+                            <article
+                              key={project.id}
+                              className="card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
+                            >
+                              <ProjectImage project={project} />
+                              <div className="flex flex-1 flex-col p-6">
+                                {project.role && (
+                                  <span className="chip mb-3 self-start">
+                                    {project.role}
+                                  </span>
+                                )}
+                                <h4 className="text-lg font-bold text-slate-900 dark:text-white">
+                                  {project.name}
+                                </h4>
+                                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                                  {project.description}
+                                </p>
+
+                                <ProjectHighlights project={project} />
+
+                                {project.technologies?.length > 0 && (
+                                  <div className="mt-4 flex flex-wrap gap-1.5">
+                                    {project.technologies
+                                      .slice(0, 4)
+                                      .map((tech) => (
+                                        <span
+                                          key={tech}
+                                          className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                                        >
+                                          {tech}
+                                        </span>
+                                      ))}
+                                    {project.technologies.length > 4 && (
+                                      <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                        +{project.technologies.length - 4}
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openProject(project, activeCompany)
+                                  }
+                                  className="mt-5 w-full rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                                >
+                                  {t.portfolio.viewDetails}
+                                </button>
+                              </div>
+                            </article>
+                          ))}
+                        </div>
+
+                        {(!activeCompany.projects ||
+                          activeCompany.projects.length === 0) && (
+                          <p className="py-10 text-center text-slate-500 dark:text-slate-400">
+                            {t.portfolio.emptyProjects}
                           </p>
                         )}
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
 
-                        {activeCompany.links?.length > 0 && (
-                          <div className="mt-4 flex flex-wrap gap-2">
-                            {activeCompany.links.map((link) => (
-                              <a
-                                key={`${link.label}-${link.url}`}
-                                href={link.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-brand-300"
-                              >
-                                <FaExternalLinkAlt aria-hidden="true" />
-                                {link.label}
-                              </a>
-                            ))}
+            {activeTab === "skills" && (
+              <div className="mt-10">
+                {skills.length === 0 ? (
+                  <p className="py-12 text-center text-slate-500 dark:text-slate-400">
+                    {t.portfolio.emptySkills}
+                  </p>
+                ) : (
+                  <div className="cv-auto grid gap-6 md:grid-cols-2">
+                    {Object.entries(skillGroups).map(([category, items]) => {
+                      const CategoryIcon = categoryIcons[category] || FaTools;
+
+                      return (
+                        <div key={category} className="card p-6">
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-900/40 dark:text-brand-300">
+                              <CategoryIcon aria-hidden="true" />
+                            </span>
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                              {category}
+                            </h3>
                           </div>
-                        )}
-                      </div>
-
-                      <div className="cv-auto mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                        {activeCompany.projects?.map((project) => (
-                          <article
-                            key={project.id}
-                            className="card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
-                          >
-                            <ProjectImage project={project} />
-                            <div className="flex flex-1 flex-col p-6">
-                              {project.role && (
-                                <span className="chip mb-3 self-start">
-                                  {project.role}
-                                </span>
-                              )}
-                              <h4 className="text-lg font-bold text-slate-900 dark:text-white">
-                                {project.name}
-                              </h4>
-                              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                                {project.description}
-                              </p>
-
-                              <ProjectHighlights project={project} />
-
-                              {project.technologies?.length > 0 && (
-                                <div className="mt-4 flex flex-wrap gap-1.5">
-                                  {project.technologies
-                                    .slice(0, 4)
-                                    .map((tech) => (
-                                      <span
-                                        key={tech}
-                                        className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                                      >
-                                        {tech}
-                                      </span>
-                                    ))}
-                                  {project.technologies.length > 4 && (
-                                    <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                                      +{project.technologies.length - 4}
-                                    </span>
-                                  )}
-                                </div>
-                              )}
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  openProject(project, activeCompany)
-                                }
-                                className="mt-5 w-full rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                              >
-                                {t.portfolio.viewDetails}
-                              </button>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-
-                      {(!activeCompany.projects ||
-                        activeCompany.projects.length === 0) && (
-                        <p className="py-10 text-center text-slate-500 dark:text-slate-400">
-                          {t.portfolio.emptyProjects}
-                        </p>
-                      )}
-                    </>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-
-          {activeTab === "skills" && (
-            <div className="mt-10">
-              {skills.length === 0 ? (
-                <p className="py-12 text-center text-slate-500 dark:text-slate-400">
-                  {t.portfolio.emptySkills}
-                </p>
-              ) : (
-                <div className="cv-auto grid gap-6 md:grid-cols-2">
-                  {Object.entries(skillGroups).map(([category, items]) => {
-                    const CategoryIcon = categoryIcons[category] || FaTools;
-
-                    return (
-                      <div key={category} className="card p-6">
-                        <div className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-900/40 dark:text-brand-300">
-                            <CategoryIcon aria-hidden="true" />
-                          </span>
-                          <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                            {category}
-                          </h3>
+                          <ul className="mt-4 flex flex-wrap gap-2">
+                            {items.map((skill) => {
+                              const Icon = skillIcons[skill.icon] || FaCode;
+                              return (
+                                <li
+                                  key={skill.id}
+                                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                >
+                                  <Icon
+                                    className="text-brand-600 dark:text-brand-400"
+                                    aria-hidden="true"
+                                  />
+                                  {skill.name}
+                                </li>
+                              );
+                            })}
+                          </ul>
                         </div>
-                        <ul className="mt-4 flex flex-wrap gap-2">
-                          {items.map((skill) => {
-                            const Icon = skillIcons[skill.icon] || FaCode;
-                            return (
-                              <li
-                                key={skill.id}
-                                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                              >
-                                <Icon
-                                  className="text-brand-600 dark:text-brand-400"
-                                  aria-hidden="true"
-                                />
-                                {skill.name}
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
-          {activeTab === "personal" && (
-            <div className="mt-10">
-              {personalProjects.length === 0 ? (
-                <p className="py-12 text-center text-slate-500 dark:text-slate-400">
-                  {t.portfolio.emptyPersonal}
-                </p>
-              ) : (
-                <div className="cv-auto grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                  {personalProjects.map((project) => (
-                    <article
-                      key={project.id}
-                      className="card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
-                    >
-                      <ProjectImage project={project} />
-                      <div className="flex flex-1 flex-col p-6">
-                        {project.role && (
-                          <span className="chip mb-3 self-start">
-                            {project.role}
-                          </span>
-                        )}
-                        <h4 className="text-lg font-bold text-slate-900 dark:text-white">
-                          {project.name}
-                        </h4>
-                        <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                          {project.description}
-                        </p>
-                        <ProjectHighlights project={project} />
-                        {project.technologies?.length > 0 && (
-                          <div className="mt-4 flex flex-wrap gap-1.5">
-                            {project.technologies.map((tech) => (
-                              <span
-                                key={tech}
-                                className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => openProject(project)}
-                          className="mt-5 w-full rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                        >
-                          {t.portfolio.viewDetails}
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </Reveal>
+            {activeTab === "personal" && (
+              <div className="mt-10">
+                {personalProjects.length === 0 ? (
+                  <p className="py-12 text-center text-slate-500 dark:text-slate-400">
+                    {t.portfolio.emptyPersonal}
+                  </p>
+                ) : (
+                  <div className="cv-auto grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {personalProjects.map((project) => (
+                      <article
+                        key={project.id}
+                        className="card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
+                      >
+                        <ProjectImage project={project} />
+                        <div className="flex flex-1 flex-col p-6">
+                          {project.role && (
+                            <span className="chip mb-3 self-start">
+                              {project.role}
+                            </span>
+                          )}
+                          <h4 className="text-lg font-bold text-slate-900 dark:text-white">
+                            {project.name}
+                          </h4>
+                          <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                            {project.description}
+                          </p>
+                          <ProjectHighlights project={project} />
+                          {project.technologies?.length > 0 && (
+                            <div className="mt-4 flex flex-wrap gap-1.5">
+                              {project.technologies.map((tech) => (
+                                <span
+                                  key={tech}
+                                  className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                                >
+                                  {tech}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => openProject(project)}
+                            className="mt-5 w-full rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                          >
+                            {t.portfolio.viewDetails}
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </Reveal>
+        </div>
       </div>
 
       <Modal

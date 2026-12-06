@@ -1,16 +1,34 @@
-import { useCallback, useState } from "react";
-import { FaFilePdf } from "react-icons/fa";
+import { useCallback, useId, useState } from "react";
+import { FaDownload, FaFilePdf } from "react-icons/fa";
 import { useLanguage } from "../context/LanguageContext";
 import PortfolioPrint from "./PortfolioPrint";
 
-const PortfolioDownloadButtons = ({ className = "" }) => {
+const PortfolioDownloadButtons = ({
+  className = "",
+  selectedProjectIds,
+  selectedCount = 0,
+  variant = "full",
+  disabled = false,
+}) => {
   const { t } = useLanguage();
   const [printLang, setPrintLang] = useState(null);
+  const hintId = useId();
 
   const handleDone = useCallback(() => setPrintLang(null), []);
+  const isFiltered = variant === "filtered";
+  const hint = disabled
+    ? t.portfolio.downloadPdfDisabled
+    : isFiltered
+      ? t.portfolio.downloadPdfHintFiltered.replace(
+          "{count}",
+          String(selectedCount)
+        )
+      : t.portfolio.downloadPdfHintFull;
 
   return (
-    <div className={`no-print flex flex-wrap items-center gap-2 ${className}`}>
+    <div
+      className={`no-print flex flex-col items-start gap-2 sm:items-end ${className}`}
+    >
       <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
         <FaFilePdf
           className="text-brand-600 dark:text-brand-400"
@@ -18,23 +36,47 @@ const PortfolioDownloadButtons = ({ className = "" }) => {
         />
         {t.portfolio.downloadPdfTitle}
       </span>
-      <button
-        type="button"
-        onClick={() => setPrintLang("id")}
-        aria-label={t.portfolio.downloadPdfId}
-        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
+      <div
+        role="group"
+        aria-label={t.portfolio.pdfLanguage}
+        className="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
       >
-        ID
-      </button>
-      <button
-        type="button"
-        onClick={() => setPrintLang("en")}
-        aria-label={t.portfolio.downloadPdfEn}
-        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-600 dark:hover:text-brand-300"
+        <button
+          type="button"
+          onClick={() => setPrintLang("id")}
+          disabled={disabled}
+          aria-label={t.portfolio.downloadPdfId}
+          aria-describedby={hintId}
+          className="inline-flex items-center gap-2 border-r border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 focus:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-300"
+        >
+          <FaDownload aria-hidden="true" />
+          {t.portfolio.pdfIndonesia}
+        </button>
+        <button
+          type="button"
+          onClick={() => setPrintLang("en")}
+          disabled={disabled}
+          aria-label={t.portfolio.downloadPdfEn}
+          aria-describedby={hintId}
+          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 focus:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-300"
+        >
+          <FaDownload aria-hidden="true" />
+          {t.portfolio.pdfEnglish}
+        </button>
+      </div>
+      <p
+        id={hintId}
+        className="max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400"
       >
-        EN
-      </button>
-      {printLang && <PortfolioPrint lang={printLang} onDone={handleDone} />}
+        {hint}
+      </p>
+      {printLang && (
+        <PortfolioPrint
+          lang={printLang}
+          selectedProjectIds={selectedProjectIds}
+          onDone={handleDone}
+        />
+      )}
     </div>
   );
 };

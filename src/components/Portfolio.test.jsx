@@ -65,4 +65,18 @@ describe("Portfolio", () => {
     await user.click(screen.getByRole("tab", { name: "Proyek Pribadi" }));
     expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
   });
+
+  it("supports keyboard navigation between tabs", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Portfolio />);
+
+    const workTab = screen.getByRole("tab", { name: "Pengalaman Kerja" });
+    workTab.focus();
+
+    await user.keyboard("{ArrowRight}");
+
+    expect(
+      screen.getByRole("tab", { name: "Skills", selected: true })
+    ).toHaveFocus();
+  });
 });
